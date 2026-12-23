@@ -10,6 +10,14 @@ import { PageHeader } from "@/components/app-ui";
 import { getCajaBalance, getCajaOperaciones } from "@/lib/actions/caja";
 import type { CajaOperacionRow, CajaFilters } from "@/lib/actions/caja";
 import { getCurrentUserRole } from "@/lib/actions";
+import { toast } from "sonner";
+
+function loadError(what: string) {
+  return (e: unknown) => {
+    console.error(`[caja] ${what}`, e);
+    toast.error(`No se pudo cargar ${what}. Recarga la página; si sigue, revisa los logs del servidor.`);
+  };
+}
 
 export function CajaView() {
   const [isAdmin, setIsAdmin] = useState(false);
@@ -28,20 +36,28 @@ export function CajaView() {
   }, []);
 
   const loadBalance = useCallback(async () => {
-    const b = await getCajaBalance();
-    setBalance(b);
+    try {
+      setBalance(await getCajaBalance());
+    } catch (e) {
+      loadError("el saldo")(e);
+    }
   }, []);
 
   const loadRows = useCallback(async () => {
-    const data = await getCajaOperaciones(filters);
-    setRows(data);
+    try {
+      setRows(await getCajaOperaciones(filters));
+    } catch (e) {
+      loadError("las operaciones")(e);
+    }
   }, [filters]);
 
   useEffect(() => {
     let cancelled = false;
-    getCajaBalance().then((b) => {
-      if (!cancelled) setBalance(b);
-    });
+    getCajaBalance()
+      .then((b) => {
+        if (!cancelled) setBalance(b);
+      })
+      .catch(loadError("el saldo"));
     return () => {
       cancelled = true;
     };
@@ -49,9 +65,11 @@ export function CajaView() {
 
   useEffect(() => {
     let cancelled = false;
-    getCajaOperaciones(filters).then((data) => {
-      if (!cancelled) setRows(data);
-    });
+    getCajaOperaciones(filters)
+      .then((data) => {
+        if (!cancelled) setRows(data);
+      })
+      .catch(loadError("las operaciones"));
     return () => {
       cancelled = true;
     };

@@ -5,11 +5,9 @@ import {
   buscarFacturasVencidas as buscarFacturasVencidasServer,
   confirmarPagoFactura as confirmarPagoFacturaServer,
   registrarPromesaPago as registrarPromesaPagoServer,
-  type ConfirmarPagoInput,
-  type FacturaVencida,
 } from "@/lib/mikrowisp.server";
-
-export type { ConfirmarPagoInput, FacturaVencida };
+// Types live in lib/mikrowisp.types.ts: a "use server" file may only export async functions.
+import type { ConfirmarPagoInput, FacturaVencida } from "@/lib/mikrowisp.types";
 
 async function requireCajaRole(): Promise<boolean> {
   try {

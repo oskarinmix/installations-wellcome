@@ -1,20 +1,7 @@
 import "server-only";
+import type { ConfirmarPagoInput, FacturaVencida } from "@/lib/mikrowisp.types";
 
-export type FacturaVencida = {
-  id: number;
-  vencimiento: string;
-  total: string;
-  cobrado: string;
-  pendiente: string;
-};
-
-export type ConfirmarPagoInput = {
-  cantidad?: number;
-  comision?: number;
-  idtransaccion?: string;
-  fechalimite?: string;
-  nota?: string;
-};
+export type { ConfirmarPagoInput, FacturaVencida };
 
 async function mikrowispFetch<T>(path: string, body: Record<string, unknown>): Promise<T> {
   const baseUrl = process.env.MIKROWISP_API_URL;

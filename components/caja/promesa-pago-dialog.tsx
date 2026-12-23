@@ -13,8 +13,8 @@ import { cn } from "@/lib/utils";
 import {
   buscarFacturasVencidas,
   registrarPromesaPago,
-  type FacturaVencida,
 } from "@/lib/actions/mikrowisp";
+import type { FacturaVencida } from "@/lib/mikrowisp.types";
 
 interface PromesaPagoDialogProps {
   open: boolean;
