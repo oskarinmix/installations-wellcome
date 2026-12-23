@@ -1,31 +1,21 @@
-// Server-only SMTP mailer. Configure with SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM.
+// Server-only mailer using Resend. Configure with RESEND_API_KEY and MAIL_FROM
+// (a sender on a domain verified in Resend, e.g. "Wellcomm <no-reply@tu-dominio.com>").
 import "server-only";
-import nodemailer from "nodemailer";
+import { Resend } from "resend";
 
 export type SendInviteResult =
   | { sent: true }
   | { sent: false; reason: "not_configured" | "failed"; link: string };
 
-function smtpConfig() {
-  const host = process.env.SMTP_HOST?.trim();
+function mailConfig() {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
   const from = process.env.MAIL_FROM?.trim();
-  if (!host || !from) return null;
-  const port = Number(process.env.SMTP_PORT) || 587;
-  const user = process.env.SMTP_USER?.trim();
-  const pass = process.env.SMTP_PASS;
-  return {
-    from,
-    transport: {
-      host,
-      port,
-      secure: port === 465,
-      auth: user ? { user, pass: pass ?? "" } : undefined,
-    },
-  };
+  if (!apiKey || !from) return null;
+  return { apiKey, from };
 }
 
 export function isMailerConfigured(): boolean {
-  return smtpConfig() !== null;
+  return mailConfig() !== null;
 }
 
 function escapeHtml(value: string): string {
@@ -83,7 +73,7 @@ function buildInviteEmail(name: string, link: string) {
 }
 
 /**
- * Sends the invitation email. Never throws: when SMTP is not configured or sending
+ * Sends the invitation email. Never throws: when Resend is not configured or sending
  * fails, it returns the link so the admin can share it manually.
  */
 export async function sendInviteEmail({
@@ -95,12 +85,16 @@ export async function sendInviteEmail({
   name: string;
   link: string;
 }): Promise<SendInviteResult> {
-  const config = smtpConfig();
+  const config = mailConfig();
   if (!config) return { sent: false, reason: "not_configured", link };
   try {
-    const transporter = nodemailer.createTransport(config.transport);
+    const resend = new Resend(config.apiKey);
     const { subject, text, html } = buildInviteEmail(name, link);
-    await transporter.sendMail({ from: config.from, to, subject, text, html });
+    const { error } = await resend.emails.send({ from: config.from, to, subject, text, html });
+    if (error) {
+      console.error("[MAILER] Resend rejected invite email:", error.name, error.message);
+      return { sent: false, reason: "failed", link };
+    }
     return { sent: true };
   } catch (err) {
     console.error("[MAILER] Failed to send invite email:", err instanceof Error ? err.message : err);

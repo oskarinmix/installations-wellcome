@@ -227,7 +227,7 @@ export function UsersView({
         >
           <TriangleAlert className="mt-0.5 size-4 shrink-0" />
           <p>
-            El envío de correo no está configurado (SMTP). Al invitar se mostrará el enlace de activación para que lo
+            El envío de correo no está configurado (Resend). Al invitar se mostrará el enlace de activación para que lo
             copies y lo compartas.
           </p>
         </div>
