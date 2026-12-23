@@ -4,8 +4,10 @@ import { listUnauthOnus } from "@/lib/vsol";
 import { AuthorizeRow } from "./_authorize-row";
 import { Card } from "@/components/ui/card";
 import { AlertTriangle, ShieldAlert } from "lucide-react";
+import { requireOltAdminPage } from "../../../_require-admin";
 
 export default async function UnauthPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireOltAdminPage();
   const { id } = await params;
   const olt = await prisma.olt.findUnique({ where: { id } });
   if (!olt) notFound();
@@ -13,43 +15,46 @@ export default async function UnauthPage({ params }: { params: Promise<{ id: str
   let rows: Awaited<ReturnType<typeof listUnauthOnus>> = [];
   let error: string | null = null;
   try { rows = await listUnauthOnus(id); }
-  catch (e) { error = (e as Error).message; }
+  catch (e) {
+    console.error("UnauthPage listUnauthOnus", e instanceof Error ? e.message : e);
+    error = "No se pudieron consultar las ONUs no autorizadas";
+  }
 
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-semibold">Unauthorized ONUs</h2>
-        <p className="text-xs text-muted-foreground mt-0.5">Devices awaiting authorization</p>
+        <h2 className="text-[15px] font-semibold tracking-[-0.01em]">ONUs no autorizadas</h2>
+        <p className="text-xs text-muted-foreground mt-0.5">Equipos esperando autorización</p>
       </div>
 
       {error && (
-        <Card className="p-4 flex items-start gap-3 border-destructive/40 bg-destructive/5">
-          <AlertTriangle className="size-4 text-destructive shrink-0 mt-0.5" />
-          <p className="text-sm text-destructive">{error}</p>
+        <Card className="flex-row items-start gap-3 border-destructive/25 bg-destructive/10 p-4">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive-foreground" />
+          <p className="text-[13px] text-destructive-foreground">{error}</p>
         </Card>
       )}
 
       {rows.length === 0 && !error && (
         <div className="flex flex-col items-center gap-2 py-12 text-center">
           <ShieldAlert className="size-8 text-muted-foreground/40" />
-          <p className="text-sm text-muted-foreground">No unauthorized ONUs discovered.</p>
+          <p className="text-sm text-muted-foreground">No se descubrieron ONUs sin autorizar.</p>
         </div>
       )}
 
       {rows.length > 0 && (
         <div className="rounded-lg border border-border overflow-hidden">
-          <table className="w-full text-sm">
+          <table className="w-full text-[13px] tabular-nums">
             <thead>
-              <tr className="border-b border-border bg-muted/40">
-                <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">PON</th>
-                <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Serial Number</th>
-                <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Model</th>
+              <tr className="border-b border-border bg-muted">
+                <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">PON</th>
+                <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Serial</th>
+                <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Modelo</th>
                 <th className="px-4 py-2.5" />
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {rows.map((r) => (
-                <tr key={`${r.ponPort}-${r.serialNumber}`} className="hover:bg-muted/30 transition-colors">
+                <tr key={`${r.ponPort}-${r.serialNumber}`} className="hover:bg-accent/60 transition-colors">
                   <td className="px-4 py-3 font-mono text-xs">{r.ponPort}</td>
                   <td className="px-4 py-3 font-mono text-xs tracking-wide">{r.serialNumber}</td>
                   <td className="px-4 py-3 text-xs text-muted-foreground">{r.model ?? "—"}</td>

@@ -41,6 +41,19 @@ export function ValidarPagoDialog({ open, onClose, initialCedula, onValidated }:
   const [idtransaccion, setIdtransaccion] = useState("");
   const [fechalimite, setFechalimite] = useState("");
   const [nota, setNota] = useState("");
+  const autoSearchKey = open && initialCedula ? initialCedula : "";
+  const [prevAutoSearchKey, setPrevAutoSearchKey] = useState("");
+
+  if (autoSearchKey !== prevAutoSearchKey) {
+    setPrevAutoSearchKey(autoSearchKey);
+    if (autoSearchKey) {
+      setCedula(autoSearchKey);
+      setError(null);
+      setFacturas(null);
+      setSelectedId(null);
+      setSearching(true);
+    }
+  }
 
   function reset() {
     setCedula("");
@@ -91,10 +104,27 @@ export function ValidarPagoDialog({ open, onClose, initialCedula, onValidated }:
   }
 
   useEffect(() => {
-    if (open && initialCedula) {
-      setCedula(initialCedula);
-      buscar(initialCedula);
-    }
+    if (!open || !initialCedula) return;
+    let cancelled = false;
+    buscarFacturasVencidas(initialCedula).then((result) => {
+      if (cancelled) return;
+      setSearching(false);
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+      if (result.notFound) {
+        setError("Cliente no encontrado en Mikrowisp");
+        return;
+      }
+      setIdCliente(result.idcliente ?? null);
+      setClienteNombre(result.clienteNombre ?? null);
+      setClienteEstado(result.clienteEstado ?? null);
+      setFacturas(result.facturas ?? []);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [open, initialCedula]);
 
   async function handleConfirmar() {
@@ -144,7 +174,7 @@ export function ValidarPagoDialog({ open, onClose, initialCedula, onValidated }:
                 onChange={(e) => setCedula(e.target.value)}
                 placeholder="Ej. 12345678"
                 required
-                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+                className="w-full h-8 rounded-md border border-input bg-card px-2.5 text-[13px] outline-none transition-[border-color,box-shadow] hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 dark:bg-white/[0.02]"
               />
               <Button type="submit" disabled={searching}>
                 {searching ? "Buscando..." : "Buscar"}
@@ -154,14 +184,14 @@ export function ValidarPagoDialog({ open, onClose, initialCedula, onValidated }:
         </form>
 
         {clienteNombre != null && (
-          <div className="flex items-center justify-between rounded-md border px-3 py-2 text-sm">
+          <div className="flex items-center justify-between rounded-md border bg-muted px-3 py-2 text-[13px]">
             <span className="truncate">{clienteNombre}</span>
             <span
               className={cn(
-                "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium",
+              "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium",
                 clienteEstado === "ACTIVO"
-                  ? "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300"
-                  : "bg-red-100 text-red-600 dark:bg-red-950 dark:text-red-400"
+                  ? "bg-success/12 text-success-foreground"
+                  : "bg-destructive/12 text-destructive-foreground"
               )}
             >
               {clienteEstado}
@@ -172,14 +202,14 @@ export function ValidarPagoDialog({ open, onClose, initialCedula, onValidated }:
         {facturas != null && (
           <div className="space-y-2">
             {facturas.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No hay facturas vencidas para este cliente.</p>
+              <p className="text-[13px] text-muted-foreground">No hay facturas vencidas para este cliente.</p>
             ) : (
               facturas.map((f) => (
                 <label
                   key={f.id}
                   className={cn(
-                    "flex items-center justify-between rounded-md border px-3 py-2 text-sm cursor-pointer",
-                    selectedId === f.id ? "border-blue-500 bg-blue-50 dark:bg-blue-950" : "hover:bg-accent"
+                  "flex items-center justify-between rounded-md border px-3 py-2 text-sm cursor-pointer",
+                    selectedId === f.id ? "border-primary bg-primary/[0.07] " : "border-input text-muted-foreground hover:bg-accent hover:text-foreground"
                   )}
                 >
                   <span className="flex items-center gap-2">
@@ -211,7 +241,7 @@ export function ValidarPagoDialog({ open, onClose, initialCedula, onValidated }:
                   value={cantidad}
                   onChange={(e) => setCantidad(e.target.value)}
                   placeholder="Total de la factura"
-                  className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+                  className="w-full h-8 rounded-md border border-input bg-card px-2.5 text-[13px] outline-none transition-[border-color,box-shadow] hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 dark:bg-white/[0.02]"
                 />
               </div>
               <div className="space-y-1.5">
@@ -224,7 +254,7 @@ export function ValidarPagoDialog({ open, onClose, initialCedula, onValidated }:
                   value={comision}
                   onChange={(e) => setComision(e.target.value)}
                   placeholder="0"
-                  className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+                  className="w-full h-8 rounded-md border border-input bg-card px-2.5 text-[13px] outline-none transition-[border-color,box-shadow] hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 dark:bg-white/[0.02]"
                 />
               </div>
             </div>
@@ -236,7 +266,7 @@ export function ValidarPagoDialog({ open, onClose, initialCedula, onValidated }:
                 value={idtransaccion}
                 onChange={(e) => setIdtransaccion(e.target.value)}
                 placeholder="Código o Nº de operación del pago"
-                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+                className="w-full h-8 rounded-md border border-input bg-card px-2.5 text-[13px] outline-none transition-[border-color,box-shadow] hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 dark:bg-white/[0.02]"
               />
             </div>
             <div className="space-y-1.5">
@@ -246,7 +276,7 @@ export function ValidarPagoDialog({ open, onClose, initialCedula, onValidated }:
                 type="datetime-local"
                 value={fechalimite}
                 onChange={(e) => setFechalimite(e.target.value)}
-                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+                className="w-full h-8 rounded-md border border-input bg-card px-2.5 text-[13px] outline-none transition-[border-color,box-shadow] hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 dark:bg-white/[0.02]"
               />
             </div>
             <div className="space-y-1.5">
@@ -257,15 +287,15 @@ export function ValidarPagoDialog({ open, onClose, initialCedula, onValidated }:
                 value={nota}
                 onChange={(e) => setNota(e.target.value)}
                 placeholder="Descripción del pago"
-                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+                className="w-full h-8 rounded-md border border-input bg-card px-2.5 text-[13px] outline-none transition-[border-color,box-shadow] hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 dark:bg-white/[0.02]"
               />
             </div>
           </div>
         )}
 
-        {error && <p className="text-sm text-red-500">{error}</p>}
+        {error && <p role="alert" className="text-[13px] text-destructive-foreground">{error}</p>}
         {success && (
-          <p className="text-sm text-green-600">
+          <p className="text-[13px] text-success-foreground">
             Pago validado correctamente.
             {resuspendido && " Cliente sigue suspendido: aún tiene facturas vencidas pendientes."}
           </p>

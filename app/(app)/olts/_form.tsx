@@ -16,11 +16,11 @@ export function OltForm() {
     setForm({ ...form, [k]: e.target.value });
 
   const fields: { key: keyof typeof form; label: string; placeholder: string }[] = [
-    { key: "name", label: "Name", placeholder: "Main OLT" },
+    { key: "name", label: "Nombre", placeholder: "OLT principal" },
     { key: "host", label: "Host / IP", placeholder: "192.168.1.1" },
-    { key: "port", label: "SSH Port", placeholder: "22" },
-    { key: "username", label: "Username", placeholder: "admin" },
-    { key: "password", label: "Password", placeholder: "••••••••" },
+    { key: "port", label: "Puerto SSH", placeholder: "22" },
+    { key: "username", label: "Usuario", placeholder: "admin" },
+    { key: "password", label: "Contraseña", placeholder: "••••••••" },
   ];
 
   return (
@@ -31,17 +31,17 @@ export function OltForm() {
         start(async () => {
           const r = await createOlt({ ...form, port: Number(form.port) });
           if (!r.ok) { toast.error(r.error); return; }
-          toast.success("OLT created");
+          toast.success("OLT creada");
           const t = await testConnection(r.data.id);
-          if (t.ok) toast.success(`Connected — version: ${t.data.version ?? "unknown"}`);
-          else toast.error(`Connection test failed: ${t.error}`);
+          if (t.ok) toast.success(`Conectada — versión: ${t.data.version ?? "desconocida"}`);
+          else toast.error(`Falló la prueba de conexión: ${t.error}`);
           router.push("/olts");
         });
       }}
     >
       {fields.map(({ key, label, placeholder }) => (
         <div key={key} className="space-y-1.5">
-          <Label className="text-sm font-medium">{label}</Label>
+          <Label>{label}</Label>
           <Input
             type={key === "password" ? "password" : "text"}
             value={form[key]}
@@ -53,7 +53,7 @@ export function OltForm() {
         </div>
       ))}
       <Button type="submit" disabled={pending} className="w-full mt-2">
-        {pending ? "Connecting..." : "Save & Test Connection"}
+        {pending ? "Conectando..." : "Guardar y probar conexión"}
       </Button>
     </form>
   );

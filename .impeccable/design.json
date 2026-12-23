@@ -1,0 +1,802 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T06:15:00.524Z",
+  "title": "Design System: Wellcomm",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Ground",
+        "canonical": "oklch(0 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0.000 0)",
+          "oklch(0.27 0.000 0)",
+          "oklch(0.39 0.000 0)",
+          "oklch(0.51 0.000 0)",
+          "oklch(0.63 0.000 0)",
+          "oklch(0.75 0.000 0)",
+          "oklch(0.86 0.000 0)",
+          "oklch(0.95 0.000 0)"
+        ]
+      },
+      "ground-light": {
+        "role": "neutral",
+        "displayName": "Ground Light",
+        "canonical": "oklch(0.992 0.001 286)",
+        "tonalRamp": [
+          "oklch(0.15 0.000 286)",
+          "oklch(0.27 0.000 286)",
+          "oklch(0.39 0.001 286)",
+          "oklch(0.51 0.001 286)",
+          "oklch(0.63 0.001 286)",
+          "oklch(0.75 0.001 286)",
+          "oklch(0.86 0.001 286)",
+          "oklch(0.95 0.000 286)"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel",
+        "canonical": "oklch(0.17 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0.000 0)",
+          "oklch(0.27 0.000 0)",
+          "oklch(0.39 0.000 0)",
+          "oklch(0.51 0.000 0)",
+          "oklch(0.63 0.000 0)",
+          "oklch(0.75 0.000 0)",
+          "oklch(0.86 0.000 0)",
+          "oklch(0.95 0.000 0)"
+        ]
+      },
+      "panel-light": {
+        "role": "neutral",
+        "displayName": "Panel Light",
+        "canonical": "oklch(1 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0.000 0)",
+          "oklch(0.27 0.000 0)",
+          "oklch(0.39 0.000 0)",
+          "oklch(0.51 0.000 0)",
+          "oklch(0.63 0.000 0)",
+          "oklch(0.75 0.000 0)",
+          "oklch(0.86 0.000 0)",
+          "oklch(0.95 0.000 0)"
+        ]
+      },
+      "popover": {
+        "role": "neutral",
+        "displayName": "Popover",
+        "canonical": "oklch(0.19 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0.000 0)",
+          "oklch(0.27 0.000 0)",
+          "oklch(0.39 0.000 0)",
+          "oklch(0.51 0.000 0)",
+          "oklch(0.63 0.000 0)",
+          "oklch(0.75 0.000 0)",
+          "oklch(0.86 0.000 0)",
+          "oklch(0.95 0.000 0)"
+        ]
+      },
+      "sidebar": {
+        "role": "neutral",
+        "displayName": "Sidebar",
+        "canonical": "oklch(0.13 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0.000 0)",
+          "oklch(0.27 0.000 0)",
+          "oklch(0.39 0.000 0)",
+          "oklch(0.51 0.000 0)",
+          "oklch(0.63 0.000 0)",
+          "oklch(0.75 0.000 0)",
+          "oklch(0.86 0.000 0)",
+          "oklch(0.95 0.000 0)"
+        ]
+      },
+      "sidebar-light": {
+        "role": "neutral",
+        "displayName": "Sidebar Light",
+        "canonical": "oklch(0.985 0.001 286)",
+        "tonalRamp": [
+          "oklch(0.15 0.000 286)",
+          "oklch(0.27 0.000 286)",
+          "oklch(0.39 0.001 286)",
+          "oklch(0.51 0.001 286)",
+          "oklch(0.63 0.001 286)",
+          "oklch(0.75 0.001 286)",
+          "oklch(0.86 0.001 286)",
+          "oklch(0.95 0.000 286)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(0.97 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0.000 0)",
+          "oklch(0.27 0.000 0)",
+          "oklch(0.39 0.000 0)",
+          "oklch(0.51 0.000 0)",
+          "oklch(0.63 0.000 0)",
+          "oklch(0.75 0.000 0)",
+          "oklch(0.86 0.000 0)",
+          "oklch(0.95 0.000 0)"
+        ]
+      },
+      "ink-light": {
+        "role": "neutral",
+        "displayName": "Ink Light",
+        "canonical": "oklch(0.21 0.006 286)",
+        "tonalRamp": [
+          "oklch(0.15 0.002 286)",
+          "oklch(0.27 0.003 286)",
+          "oklch(0.39 0.004 286)",
+          "oklch(0.51 0.005 286)",
+          "oklch(0.63 0.005 286)",
+          "oklch(0.75 0.004 286)",
+          "oklch(0.86 0.003 286)",
+          "oklch(0.95 0.002 286)"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink Muted",
+        "canonical": "oklch(0.708 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0.000 0)",
+          "oklch(0.27 0.000 0)",
+          "oklch(0.39 0.000 0)",
+          "oklch(0.51 0.000 0)",
+          "oklch(0.63 0.000 0)",
+          "oklch(0.75 0.000 0)",
+          "oklch(0.86 0.000 0)",
+          "oklch(0.95 0.000 0)"
+        ]
+      },
+      "ink-muted-light": {
+        "role": "neutral",
+        "displayName": "Ink Muted Light",
+        "canonical": "oklch(0.505 0.014 286)",
+        "tonalRamp": [
+          "oklch(0.15 0.004 286)",
+          "oklch(0.27 0.007 286)",
+          "oklch(0.39 0.010 286)",
+          "oklch(0.51 0.012 286)",
+          "oklch(0.63 0.013 286)",
+          "oklch(0.75 0.010 286)",
+          "oklch(0.86 0.007 286)",
+          "oklch(0.95 0.005 286)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(1 0 0 / 8%)"
+      },
+      "hairline-light": {
+        "role": "neutral",
+        "displayName": "Hairline Light",
+        "canonical": "oklch(0.92 0.004 286)",
+        "tonalRamp": [
+          "oklch(0.15 0.001 286)",
+          "oklch(0.27 0.002 286)",
+          "oklch(0.39 0.003 286)",
+          "oklch(0.51 0.004 286)",
+          "oklch(0.63 0.004 286)",
+          "oklch(0.75 0.003 286)",
+          "oklch(0.86 0.002 286)",
+          "oklch(0.95 0.002 286)"
+        ]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "oklch(1 0 0 / 14%)"
+      },
+      "hairline-strong-light": {
+        "role": "neutral",
+        "displayName": "Hairline Strong Light",
+        "canonical": "oklch(0.871 0.006 286)",
+        "tonalRamp": [
+          "oklch(0.15 0.002 286)",
+          "oklch(0.27 0.003 286)",
+          "oklch(0.39 0.004 286)",
+          "oklch(0.51 0.005 286)",
+          "oklch(0.63 0.005 286)",
+          "oklch(0.75 0.004 286)",
+          "oklch(0.86 0.003 286)",
+          "oklch(0.95 0.002 286)"
+        ]
+      },
+      "control-border": {
+        "role": "neutral",
+        "displayName": "Control Border",
+        "canonical": "oklch(1 0 0 / 12%)"
+      },
+      "hover-wash": {
+        "role": "neutral",
+        "displayName": "Hover Wash",
+        "canonical": "oklch(1 0 0 / 6%)"
+      },
+      "signal-blue": {
+        "role": "primary",
+        "displayName": "Signal Blue",
+        "canonical": "oklch(0.571 0.21 264)",
+        "tonalRamp": [
+          "oklch(0.15 0.060 264)",
+          "oklch(0.27 0.102 264)",
+          "oklch(0.39 0.143 264)",
+          "oklch(0.51 0.185 264)",
+          "oklch(0.63 0.192 264)",
+          "oklch(0.75 0.150 264)",
+          "oklch(0.86 0.112 264)",
+          "oklch(0.95 0.080 264)"
+        ]
+      },
+      "signal-blue-light": {
+        "role": "primary",
+        "displayName": "Signal Blue Light",
+        "canonical": "oklch(0.488 0.217 264)",
+        "tonalRamp": [
+          "oklch(0.15 0.061 264)",
+          "oklch(0.27 0.105 264)",
+          "oklch(0.39 0.148 264)",
+          "oklch(0.51 0.192 264)",
+          "oklch(0.63 0.199 264)",
+          "oklch(0.75 0.156 264)",
+          "oklch(0.86 0.116 264)",
+          "oklch(0.95 0.083 264)"
+        ]
+      },
+      "on-signal": {
+        "role": "primary",
+        "displayName": "On Signal",
+        "canonical": "oklch(1 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0.000 0)",
+          "oklch(0.27 0.000 0)",
+          "oklch(0.39 0.000 0)",
+          "oklch(0.51 0.000 0)",
+          "oklch(0.63 0.000 0)",
+          "oklch(0.75 0.000 0)",
+          "oklch(0.86 0.000 0)",
+          "oklch(0.95 0.000 0)"
+        ]
+      },
+      "destructive": {
+        "role": "status",
+        "displayName": "Destructive",
+        "canonical": "oklch(0.637 0.208 25)",
+        "tonalRamp": [
+          "oklch(0.15 0.059 25)",
+          "oklch(0.27 0.101 25)",
+          "oklch(0.39 0.142 25)",
+          "oklch(0.51 0.184 25)",
+          "oklch(0.63 0.191 25)",
+          "oklch(0.75 0.149 25)",
+          "oklch(0.86 0.111 25)",
+          "oklch(0.95 0.080 25)"
+        ]
+      },
+      "destructive-text": {
+        "role": "status",
+        "displayName": "Destructive Text",
+        "canonical": "oklch(0.704 0.191 22)",
+        "tonalRamp": [
+          "oklch(0.15 0.054 22)",
+          "oklch(0.27 0.092 22)",
+          "oklch(0.39 0.131 22)",
+          "oklch(0.51 0.169 22)",
+          "oklch(0.63 0.175 22)",
+          "oklch(0.75 0.137 22)",
+          "oklch(0.86 0.102 22)",
+          "oklch(0.95 0.073 22)"
+        ]
+      },
+      "success": {
+        "role": "status",
+        "displayName": "Success",
+        "canonical": "oklch(0.696 0.17 162)",
+        "tonalRamp": [
+          "oklch(0.15 0.048 162)",
+          "oklch(0.27 0.082 162)",
+          "oklch(0.39 0.116 162)",
+          "oklch(0.51 0.150 162)",
+          "oklch(0.63 0.156 162)",
+          "oklch(0.75 0.122 162)",
+          "oklch(0.86 0.091 162)",
+          "oklch(0.95 0.065 162)"
+        ]
+      },
+      "success-text": {
+        "role": "status",
+        "displayName": "Success Text",
+        "canonical": "oklch(0.765 0.177 163)",
+        "tonalRamp": [
+          "oklch(0.15 0.050 163)",
+          "oklch(0.27 0.086 163)",
+          "oklch(0.39 0.121 163)",
+          "oklch(0.51 0.156 163)",
+          "oklch(0.63 0.162 163)",
+          "oklch(0.75 0.127 163)",
+          "oklch(0.86 0.094 163)",
+          "oklch(0.95 0.068 163)"
+        ]
+      },
+      "warning": {
+        "role": "status",
+        "displayName": "Warning",
+        "canonical": "oklch(0.769 0.188 70)",
+        "tonalRamp": [
+          "oklch(0.15 0.053 70)",
+          "oklch(0.27 0.091 70)",
+          "oklch(0.39 0.128 70)",
+          "oklch(0.51 0.166 70)",
+          "oklch(0.63 0.172 70)",
+          "oklch(0.75 0.135 70)",
+          "oklch(0.86 0.100 70)",
+          "oklch(0.95 0.072 70)"
+        ]
+      },
+      "warning-text": {
+        "role": "status",
+        "displayName": "Warning Text",
+        "canonical": "oklch(0.828 0.189 84)",
+        "tonalRamp": [
+          "oklch(0.15 0.054 84)",
+          "oklch(0.27 0.091 84)",
+          "oklch(0.39 0.129 84)",
+          "oklch(0.51 0.167 84)",
+          "oklch(0.63 0.173 84)",
+          "oklch(0.75 0.135 84)",
+          "oklch(0.86 0.101 84)",
+          "oklch(0.95 0.072 84)"
+        ]
+      },
+      "info-text": {
+        "role": "status",
+        "displayName": "Info Text",
+        "canonical": "oklch(0.707 0.165 255)",
+        "tonalRamp": [
+          "oklch(0.15 0.047 255)",
+          "oklch(0.27 0.080 255)",
+          "oklch(0.39 0.113 255)",
+          "oklch(0.51 0.146 255)",
+          "oklch(0.63 0.151 255)",
+          "oklch(0.75 0.118 255)",
+          "oklch(0.86 0.088 255)",
+          "oklch(0.95 0.063 255)"
+        ]
+      },
+      "strand-1-azul": {
+        "role": "series",
+        "displayName": "Strand 1 Azul",
+        "canonical": "oklch(0.64 0.19 262)",
+        "tonalRamp": [
+          "oklch(0.15 0.054 262)",
+          "oklch(0.27 0.092 262)",
+          "oklch(0.39 0.130 262)",
+          "oklch(0.51 0.168 262)",
+          "oklch(0.63 0.174 262)",
+          "oklch(0.75 0.136 262)",
+          "oklch(0.86 0.101 262)",
+          "oklch(0.95 0.073 262)"
+        ]
+      },
+      "strand-2-naranja": {
+        "role": "series",
+        "displayName": "Strand 2 Naranja",
+        "canonical": "oklch(0.74 0.17 55)",
+        "tonalRamp": [
+          "oklch(0.15 0.048 55)",
+          "oklch(0.27 0.082 55)",
+          "oklch(0.39 0.116 55)",
+          "oklch(0.51 0.150 55)",
+          "oklch(0.63 0.156 55)",
+          "oklch(0.75 0.122 55)",
+          "oklch(0.86 0.091 55)",
+          "oklch(0.95 0.065 55)"
+        ]
+      },
+      "strand-3-verde": {
+        "role": "series",
+        "displayName": "Strand 3 Verde",
+        "canonical": "oklch(0.72 0.17 150)",
+        "tonalRamp": [
+          "oklch(0.15 0.048 150)",
+          "oklch(0.27 0.082 150)",
+          "oklch(0.39 0.116 150)",
+          "oklch(0.51 0.150 150)",
+          "oklch(0.63 0.156 150)",
+          "oklch(0.75 0.122 150)",
+          "oklch(0.86 0.091 150)",
+          "oklch(0.95 0.065 150)"
+        ]
+      },
+      "strand-4-marron": {
+        "role": "series",
+        "displayName": "Strand 4 Marron",
+        "canonical": "oklch(0.6 0.085 52)",
+        "tonalRamp": [
+          "oklch(0.15 0.024 52)",
+          "oklch(0.27 0.041 52)",
+          "oklch(0.39 0.058 52)",
+          "oklch(0.51 0.075 52)",
+          "oklch(0.63 0.078 52)",
+          "oklch(0.75 0.061 52)",
+          "oklch(0.86 0.045 52)",
+          "oklch(0.95 0.033 52)"
+        ]
+      },
+      "strand-5-pizarra": {
+        "role": "series",
+        "displayName": "Strand 5 Pizarra",
+        "canonical": "oklch(0.66 0.03 250)",
+        "tonalRamp": [
+          "oklch(0.15 0.009 250)",
+          "oklch(0.27 0.015 250)",
+          "oklch(0.39 0.021 250)",
+          "oklch(0.51 0.027 250)",
+          "oklch(0.63 0.027 250)",
+          "oklch(0.75 0.021 250)",
+          "oklch(0.86 0.016 250)",
+          "oklch(0.95 0.011 250)"
+        ]
+      },
+      "strand-6-blanco": {
+        "role": "series",
+        "displayName": "Strand 6 Blanco",
+        "canonical": "oklch(0.94 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0.000 0)",
+          "oklch(0.27 0.000 0)",
+          "oklch(0.39 0.000 0)",
+          "oklch(0.51 0.000 0)",
+          "oklch(0.63 0.000 0)",
+          "oklch(0.75 0.000 0)",
+          "oklch(0.86 0.000 0)",
+          "oklch(0.95 0.000 0)"
+        ]
+      },
+      "strand-7-rojo": {
+        "role": "series",
+        "displayName": "Strand 7 Rojo",
+        "canonical": "oklch(0.66 0.21 25)",
+        "tonalRamp": [
+          "oklch(0.15 0.060 25)",
+          "oklch(0.27 0.102 25)",
+          "oklch(0.39 0.143 25)",
+          "oklch(0.51 0.185 25)",
+          "oklch(0.63 0.192 25)",
+          "oklch(0.75 0.150 25)",
+          "oklch(0.86 0.112 25)",
+          "oklch(0.95 0.080 25)"
+        ]
+      },
+      "strand-8-negro": {
+        "role": "series",
+        "displayName": "Strand 8 Negro",
+        "canonical": "oklch(0.36 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0.000 0)",
+          "oklch(0.27 0.000 0)",
+          "oklch(0.39 0.000 0)",
+          "oklch(0.51 0.000 0)",
+          "oklch(0.63 0.000 0)",
+          "oklch(0.75 0.000 0)",
+          "oklch(0.86 0.000 0)",
+          "oklch(0.95 0.000 0)"
+        ]
+      },
+      "strand-9-amarillo": {
+        "role": "series",
+        "displayName": "Strand 9 Amarillo",
+        "canonical": "oklch(0.87 0.16 95)",
+        "tonalRamp": [
+          "oklch(0.15 0.045 95)",
+          "oklch(0.27 0.077 95)",
+          "oklch(0.39 0.109 95)",
+          "oklch(0.51 0.141 95)",
+          "oklch(0.63 0.147 95)",
+          "oklch(0.75 0.115 95)",
+          "oklch(0.86 0.085 95)",
+          "oklch(0.95 0.061 95)"
+        ]
+      },
+      "strand-10-violeta": {
+        "role": "series",
+        "displayName": "Strand 10 Violeta",
+        "canonical": "oklch(0.64 0.2 302)",
+        "tonalRamp": [
+          "oklch(0.15 0.057 302)",
+          "oklch(0.27 0.097 302)",
+          "oklch(0.39 0.137 302)",
+          "oklch(0.51 0.177 302)",
+          "oklch(0.63 0.183 302)",
+          "oklch(0.75 0.143 302)",
+          "oklch(0.86 0.107 302)",
+          "oklch(0.95 0.077 302)"
+        ]
+      },
+      "strand-11-rosa": {
+        "role": "series",
+        "displayName": "Strand 11 Rosa",
+        "canonical": "oklch(0.8 0.11 352)",
+        "tonalRamp": [
+          "oklch(0.15 0.031 352)",
+          "oklch(0.27 0.053 352)",
+          "oklch(0.39 0.075 352)",
+          "oklch(0.51 0.097 352)",
+          "oklch(0.63 0.101 352)",
+          "oklch(0.75 0.079 352)",
+          "oklch(0.86 0.059 352)",
+          "oklch(0.95 0.042 352)"
+        ]
+      },
+      "strand-12-aqua": {
+        "role": "series",
+        "displayName": "Strand 12 Aqua",
+        "canonical": "oklch(0.82 0.12 197)",
+        "tonalRamp": [
+          "oklch(0.15 0.034 197)",
+          "oklch(0.27 0.058 197)",
+          "oklch(0.39 0.082 197)",
+          "oklch(0.51 0.106 197)",
+          "oklch(0.63 0.110 197)",
+          "oklch(0.75 0.086 197)",
+          "oklch(0.86 0.064 197)",
+          "oklch(0.95 0.046 197)"
+        ]
+      },
+      "strand-cladding": {
+        "role": "series",
+        "displayName": "Strand Cladding",
+        "canonical": "oklch(1 0 0 / 28%)"
+      }
+    },
+    "typographyMeta": {
+      "page-title": {
+        "displayName": "Page title",
+        "purpose": "One per screen, in PageHeader."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Stat cell values, tabular."
+      },
+      "dialog-title": {
+        "displayName": "Dialog title",
+        "purpose": "Dialog headers."
+      },
+      "panel-title": {
+        "displayName": "Panel title",
+        "purpose": "Panel header rows."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Tables, controls, buttons, nav, lists."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, column heads, stat labels, descriptions."
+      },
+      "micro": {
+        "displayName": "Micro",
+        "purpose": "Badges, sidebar group labels, role."
+      },
+      "serial": {
+        "displayName": "Serial",
+        "purpose": "Serials, MACs, hosts, references only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "float",
+        "value": "0 12px 32px -8px rgb(0 0 0 / 0.45)",
+        "purpose": "Popovers, selects, dropdown menus, chart tooltips."
+      },
+      {
+        "name": "modal",
+        "value": "0 24px 64px -12px rgb(0 0 0 / 0.6)",
+        "purpose": "Dialogs, over a black 60% overlay with 2px blur."
+      },
+      {
+        "name": "standalone-card",
+        "value": "0 24px 64px -24px rgb(0 0 0 / 0.5)",
+        "purpose": "The single centred card on login, signup and consulta."
+      },
+      {
+        "name": "signal-highlight",
+        "value": "inset 0 1px 0 rgb(255 255 255 / 0.14)",
+        "purpose": "Top edge of primary buttons."
+      },
+      {
+        "name": "nav-active-hairline",
+        "value": "inset 0 0 0 1px var(--border)",
+        "purpose": "Active sidebar item."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control",
+        "value": "150ms",
+        "purpose": "Colour, border and shadow transitions on buttons, inputs, stat cells."
+      },
+      {
+        "name": "nav",
+        "value": "100ms",
+        "purpose": "Sidebar item and table row hover."
+      },
+      {
+        "name": "drawer",
+        "value": "200ms ease-out",
+        "purpose": "Mobile nav drawer slide."
+      },
+      {
+        "name": "overlay",
+        "value": "150ms fade + zoom 95%",
+        "purpose": "Dialogs, popovers, menus (tw-animate-css)."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "All animation and transition durations under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one signal action per toolbar, e.g. Nueva instalación.",
+      "html": "<button class=\"ds-btn ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M5 12h14M12 5v14\"/></svg>Nueva instalación</button>",
+      "css": ".ds-btn{font-family:Inter,-apple-system,BlinkMacSystemFont,\"Segoe UI\",system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid transparent;transition:background-color 150ms,color 150ms,border-color 150ms,box-shadow 150ms;outline:none}.ds-btn:focus-visible{box-shadow:0 0 0 1px var(--background,#000),0 0 0 3px color-mix(in oklch,var(--ring,oklch(0.571 0.21 264)) 60%,transparent)}.ds-btn:active{transform:translateY(1px)}.ds-btn-primary{background:var(--primary,oklch(0.571 0.21 264));color:#fff;box-shadow:inset 0 1px 0 rgb(255 255 255/0.14)}.ds-btn-primary:hover{background:color-mix(in oklch,var(--primary,oklch(0.571 0.21 264)) 88%,transparent)}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary actions such as Exportar.",
+      "html": "<button class=\"ds-btn ds-btn-outline\">Exportar</button>",
+      "css": ".ds-btn{font-family:Inter,-apple-system,BlinkMacSystemFont,\"Segoe UI\",system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid transparent;transition:background-color 150ms,color 150ms,border-color 150ms,box-shadow 150ms;outline:none}.ds-btn:focus-visible{box-shadow:0 0 0 1px var(--background,#000),0 0 0 3px color-mix(in oklch,var(--ring,oklch(0.571 0.21 264)) 60%,transparent)}.ds-btn:active{transform:translateY(1px)}.ds-btn-outline{background:oklch(1 0 0/2%);color:var(--foreground,oklch(0.97 0 0));border-color:var(--input,oklch(1 0 0/12%))}.ds-btn-outline:hover{background:oklch(1 0 0/6%);border-color:var(--border-strong,oklch(1 0 0/14%))}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Tertiary and row actions.",
+      "html": "<button class=\"ds-btn ds-btn-ghost\">Limpiar filtros</button>",
+      "css": ".ds-btn{font-family:Inter,-apple-system,BlinkMacSystemFont,\"Segoe UI\",system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid transparent;transition:background-color 150ms,color 150ms,border-color 150ms,box-shadow 150ms;outline:none}.ds-btn:focus-visible{box-shadow:0 0 0 1px var(--background,#000),0 0 0 3px color-mix(in oklch,var(--ring,oklch(0.571 0.21 264)) 60%,transparent)}.ds-btn:active{transform:translateY(1px)}.ds-btn-ghost{background:transparent;color:var(--muted-foreground,oklch(0.708 0 0))}.ds-btn-ghost:hover{background:var(--accent,oklch(1 0 0/6%));color:var(--foreground,oklch(0.97 0 0))}"
+    },
+    {
+      "name": "Destructive Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Delete and irreversible actions, as a wash, never solid.",
+      "html": "<button class=\"ds-btn ds-btn-danger\">Eliminar</button>",
+      "css": ".ds-btn{font-family:Inter,-apple-system,BlinkMacSystemFont,\"Segoe UI\",system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid transparent;transition:background-color 150ms,color 150ms,border-color 150ms,box-shadow 150ms;outline:none}.ds-btn:focus-visible{box-shadow:0 0 0 1px var(--background,#000),0 0 0 3px color-mix(in oklch,var(--ring,oklch(0.571 0.21 264)) 60%,transparent)}.ds-btn:active{transform:translateY(1px)}.ds-btn-danger{background:color-mix(in oklch,oklch(0.637 0.208 25) 12%,transparent);color:oklch(0.704 0.191 22);border-color:color-mix(in oklch,oklch(0.637 0.208 25) 25%,transparent)}.ds-btn-danger:hover{background:color-mix(in oklch,oklch(0.637 0.208 25) 20%,transparent)}"
+    },
+    {
+      "name": "Field with Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Label above a 32px control, for toolbars and forms.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-label\" for=\"ds-q\">Vendedor</label><input id=\"ds-q\" class=\"ds-input\" placeholder=\"Buscar por cliente, vendedor, zona...\"></div>",
+      "css": ".ds-field{font-family:Inter,-apple-system,BlinkMacSystemFont,\"Segoe UI\",system-ui,sans-serif;display:flex;flex-direction:column;gap:6px;width:280px}.ds-label{font-size:12px;font-weight:500;color:var(--muted-foreground,oklch(0.708 0 0))}.ds-input{font-family:Inter,-apple-system,BlinkMacSystemFont,\"Segoe UI\",system-ui,sans-serif;height:32px;padding:4px 10px;border-radius:6px;border:1px solid var(--input,oklch(1 0 0/12%));background:oklch(1 0 0/2%);color:var(--foreground,oklch(0.97 0 0));font-size:13px;outline:none;transition:border-color 150ms,box-shadow 150ms}.ds-input::placeholder{color:var(--muted-foreground,oklch(0.708 0 0))}.ds-input:hover{border-color:var(--border-strong,oklch(1 0 0/14%))}.ds-input:focus-visible{border-color:var(--ring,oklch(0.571 0.21 264));box-shadow:0 0 0 2px color-mix(in oklch,var(--ring,oklch(0.571 0.21 264)) 25%,transparent)}"
+    },
+    {
+      "name": "Badges",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Status washes at 11px.",
+      "html": "<span class=\"ds-badge ds-b-ok\">Validado</span> <span class=\"ds-badge ds-b-warn\">Pendiente</span> <span class=\"ds-badge ds-b-bad\">Rechazado</span>",
+      "css": ".ds-badge{font-family:Inter,-apple-system,BlinkMacSystemFont,\"Segoe UI\",system-ui,sans-serif;display:inline-flex;align-items:center;padding:1px 6px;border-radius:5px;font-size:11px;line-height:16px;font-weight:500;border:1px solid transparent}.ds-b-ok{background:color-mix(in oklch,oklch(0.696 0.17 162) 12%,transparent);color:oklch(0.765 0.177 163);border-color:color-mix(in oklch,oklch(0.696 0.17 162) 25%,transparent)}.ds-b-warn{background:color-mix(in oklch,oklch(0.769 0.188 70) 14%,transparent);color:oklch(0.828 0.189 84);border-color:color-mix(in oklch,oklch(0.769 0.188 70) 30%,transparent)}.ds-b-bad{background:color-mix(in oklch,oklch(0.637 0.208 25) 12%,transparent);color:oklch(0.704 0.191 22);border-color:color-mix(in oklch,oklch(0.637 0.208 25) 25%,transparent)}"
+    },
+    {
+      "name": "Stat Strip",
+      "kind": "custom",
+      "refersTo": "stat-cell",
+      "description": "Signature: figures in one hairline grid, cells share borders; active cell carries a 2px signal bar.",
+      "html": "<div class=\"ds-stats\"><button class=\"ds-stat ds-stat-on\" aria-pressed=\"true\"><span class=\"ds-sl\">Instalaciones</span><span class=\"ds-sv\">2,465</span></button><div class=\"ds-stat\"><span class=\"ds-sl\"><i class=\"ds-dot\" style=\"background:oklch(0.82 0.12 197)\"></i>Gratis</span><span class=\"ds-sv\">1,912</span></div><div class=\"ds-stat\"><span class=\"ds-sl\"><i class=\"ds-dot\" style=\"background:oklch(0.74 0.17 55)\"></i>Pagadas</span><span class=\"ds-sv\">553</span></div><div class=\"ds-stat\"><span class=\"ds-sl\">Ingresos USD</span><span class=\"ds-sv\">18,240.00</span><span class=\"ds-ss\">USD</span></div></div>",
+      "css": ".ds-stats{font-family:Inter,-apple-system,BlinkMacSystemFont,\"Segoe UI\",system-ui,sans-serif;display:grid;grid-template-columns:repeat(4,1fr);overflow:hidden;border-radius:8px;border:1px solid var(--border,oklch(1 0 0/8%));background:var(--card,oklch(0.17 0 0))}.ds-stat{font-family:Inter,-apple-system,BlinkMacSystemFont,\"Segoe UI\",system-ui,sans-serif;position:relative;display:flex;flex-direction:column;gap:4px;padding:12px 16px;margin:0 -1px -1px 0;border:0;border-right:1px solid var(--border,oklch(1 0 0/8%));border-bottom:1px solid var(--border,oklch(1 0 0/8%));background:var(--card,oklch(0.17 0 0));color:var(--foreground,oklch(0.97 0 0));text-align:left}button.ds-stat{cursor:pointer;transition:background-color 150ms}button.ds-stat:hover{background:oklch(1 0 0/6%)}button.ds-stat:focus-visible{outline:2px solid var(--ring,oklch(0.571 0.21 264));outline-offset:-2px}.ds-stat-on{background:color-mix(in oklch,oklch(0.571 0.21 264) 7%,var(--card,oklch(0.17 0 0)))}.ds-stat-on::after{content:\"\";position:absolute;left:0;right:0;bottom:0;height:2px;background:oklch(0.571 0.21 264)}.ds-sl{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted-foreground,oklch(0.708 0 0))}.ds-sv{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-0.02em;font-variant-numeric:tabular-nums}.ds-ss{font-size:12px;color:var(--muted-foreground,oklch(0.708 0 0))}.ds-dot{display:inline-block;width:10px;height:10px;border-radius:9999px;box-shadow:0 0 0 1px transparent,0 0 0 2px oklch(1 0 0/28%)}"
+    },
+    {
+      "name": "Strand Labels and Split Bar",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "Signature: each category wears its TIA-598 strand as a ringed core; fiber 13+ carries a tracer stripe; bar segments are exact shares.",
+      "html": "<div class=\"ds-panel\"><div class=\"ds-ph\">Gratis vs pagadas</div><div class=\"ds-pb\"><div class=\"ds-track\"><span style=\"width:77.6%;background:oklch(0.82 0.12 197)\"></span><span style=\"width:22.4%;background:oklch(0.74 0.17 55)\"></span></div><ul class=\"ds-leg\"><li><i class=\"ds-core\" style=\"background:oklch(0.82 0.12 197)\"></i><span>Gratis</span><b>1,912</b><em>78%</em></li><li><i class=\"ds-core\" style=\"background:oklch(0.74 0.17 55)\"></i><span>Pagadas</span><b>553</b><em>22%</em></li><li><i class=\"ds-core\" style=\"background:linear-gradient(135deg,oklch(0.64 0.19 262) 0 36%,oklch(0.36 0 0) 36% 64%,oklch(0.64 0.19 262) 64%)\"></i><span>Fibra 13 (Azul con trazador)</span><b>-</b><em></em></li></ul></div></div>",
+      "css": ".ds-panel{font-family:Inter,-apple-system,BlinkMacSystemFont,\"Segoe UI\",system-ui,sans-serif;width:360px;border-radius:8px;border:1px solid var(--border,oklch(1 0 0/8%));background:var(--card,oklch(0.17 0 0));color:var(--foreground,oklch(0.97 0 0))}.ds-ph{min-height:44px;display:flex;align-items:center;padding:8px 16px;border-bottom:1px solid var(--border,oklch(1 0 0/8%));font-size:13px;font-weight:600}.ds-pb{padding:16px}.ds-track{display:flex;gap:2px;height:10px;overflow:hidden;border-radius:9999px;background:oklch(1 0 0/3%)}.ds-track span:first-child{border-radius:9999px 0 0 9999px}.ds-track span:last-child{border-radius:0 9999px 9999px 0}.ds-leg{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}.ds-leg li{display:flex;align-items:center;gap:8px;font-size:13px}.ds-leg span{flex:1}.ds-leg b{font-weight:500;font-variant-numeric:tabular-nums}.ds-leg em{width:48px;text-align:right;font-style:normal;font-size:12px;color:var(--muted-foreground,oklch(0.708 0 0))}.ds-core{display:inline-block;width:10px;height:10px;border-radius:9999px;box-shadow:0 0 0 1px oklch(1 0 0/28%)}"
+    },
+    {
+      "name": "Sidebar Nav",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "224px grouped rail; active item gets wash, inset hairline and a signal icon.",
+      "html": "<nav class=\"ds-nav\"><div class=\"ds-brand\"><span class=\"ds-mark\"><i style=\"background:var(--strand-1,oklch(0.64 0.19 262))\"></i><i style=\"background:var(--strand-2,oklch(0.74 0.17 55))\"></i><i style=\"background:var(--strand-3,oklch(0.72 0.17 150))\"></i><i style=\"background:var(--strand-4,oklch(0.6 0.085 52))\"></i><i style=\"background:var(--strand-5,oklch(0.66 0.03 250))\"></i><i style=\"background:var(--strand-6,oklch(0.94 0 0))\"></i><i style=\"background:var(--strand-7,oklch(0.66 0.21 25))\"></i><i style=\"background:var(--strand-8,oklch(0.36 0 0))\"></i><i style=\"background:var(--strand-9,oklch(0.87 0.16 95))\"></i><i style=\"background:var(--strand-10,oklch(0.64 0.2 302))\"></i><i style=\"background:var(--strand-11,oklch(0.8 0.11 352))\"></i><i style=\"background:var(--strand-12,oklch(0.82 0.12 197))\"></i></span>Wellcomm</div><div class=\"ds-grp\">Ventas</div><a class=\"ds-item ds-on\" href=\"#\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"9\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"5\"/><rect x=\"14\" y=\"12\" width=\"7\" height=\"9\"/><rect x=\"3\" y=\"16\" width=\"7\" height=\"5\"/></svg>Panel</a><a class=\"ds-item\" href=\"#\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z\"/></svg>Instalaciones</a></nav>",
+      "css": ".ds-nav{font-family:Inter,-apple-system,BlinkMacSystemFont,\"Segoe UI\",system-ui,sans-serif;width:224px;padding:0 8px 16px;background:var(--sidebar,oklch(0.13 0 0));border-right:1px solid var(--sidebar-border,oklch(1 0 0/8%));color:var(--sidebar-foreground,oklch(0.97 0 0))}.ds-brand{height:52px;display:flex;align-items:center;gap:10px;padding:0 8px;font-size:14px;font-weight:600;letter-spacing:-0.01em}.ds-mark{display:inline-grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:2px;width:20px;height:20px;padding:3px;box-sizing:border-box;border-radius:5px;background:oklch(1 0 0/6%);box-shadow:0 0 0 1px oklch(1 0 0/14%)}.ds-mark i{border-radius:9999px}.ds-grp{padding:8px 10px 4px;font-size:11px;font-weight:500;color:oklch(0.708 0 0/0.8)}.ds-item{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;margin-bottom:1px;border-radius:6px;font-size:13px;text-decoration:none;color:var(--sidebar-muted-foreground,oklch(0.708 0 0));transition:background-color 100ms,color 100ms;outline:none}.ds-item:hover{background:oklch(1 0 0/5%);color:var(--sidebar-foreground,oklch(0.97 0 0))}.ds-item:focus-visible{box-shadow:0 0 0 2px oklch(0.571 0.21 264/0.6)}.ds-on{background:oklch(1 0 0/7%);color:var(--sidebar-foreground,oklch(0.97 0 0));font-weight:500;box-shadow:inset 0 0 0 1px oklch(1 0 0/8%)}.ds-on svg{color:oklch(0.571 0.21 264)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Splice Tray",
+    "overview": "Wellcomm's intranet is a back office that reads like a serious developer tool: a pure black ground, near-black panels, 8% white hairlines, compact Inter at 13px, one blue signal. Inside that restraint it owns the one thing no other intranet can, the fiber strand colour code. A fiber technician reads a splice tray by colour, blue, orange, green, brown and on through aqua, and the same twelve colours (TIA-598) are the product's only series palette. Every zone and every seller wears one strand, and wears the same strand on every screen: in filters, tables, charts, legends and stat labels. Same colour, same zone, everywhere.\n\nFigures are the product. Totals sit in one hairline strip of shared-border cells rather than floating cards; bar length equals the exact value; numbers are tabular so columns never jitter. State restyles a row or a cell, never the grid. Dark is the default theme; light mode is a zinc-paper ground with white panels, built to the same rules rather than inverted.\n\nConfirmed rejections: the shadcn-default card grid with emoji headings, gradient logos, gapped KPI cards, and decorative colour that does not encode a strand.",
+    "keyCharacteristics": [
+      "Black ground, near-black panels, white 8% hairlines; zinc paper and white panels in light.",
+      "Dense 32px controls at 13px; 18px page titles; 20px tabular figures.",
+      "Twelve TIA-598 strand colours as the sole categorical palette, each drawn as a ringed fiber core.",
+      "Hairline shared-border stat strips; exact-length inline and split bars.",
+      "Spanish copy, sentence case, no kickers or eyebrows."
+    ],
+    "rules": [
+      {
+        "name": "The Same Strand Rule",
+        "body": "A zone, seller, currency or installation type wears one strand colour, and it is the same strand on every screen and in both themes. Colour any categorical series through `strandFor` with the global universe or through a fixed assignment above; never with a chart library default or a local index.",
+        "section": "colors"
+      },
+      {
+        "name": "The Fiber Cable Rule",
+        "body": "Fibers 13 to 24 repeat the twelve colours with a tracer stripe (black tracer; yellow on the black fiber), painted by `strandPaint`: a diagonal band on dots, a 6px/3px hatch on bars. Two categories never share a plain colour while fewer than 25 exist.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Signal Rule",
+        "body": "Signal Blue is for action and focus only. It never encodes a category; categories are strands.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Every table and every `.tabular` element sets tabular figures; amounts use `en-US` grouping with two decimals (`1,234.50`) and the currency as a small muted suffix (`25.00 BCV`), never a bare number.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "Labels, column heads and group labels are Spanish sentence case at normal tracking. No uppercase tracked kickers or eyebrows.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Strip Rule",
+        "body": "Figures that belong together share borders inside one rounded panel (`StatGrid`: cells overlap by 1px with right and bottom hairlines). Never lay KPIs out as separately gapped cards.",
+        "section": "layout"
+      },
+      {
+        "name": "The Exact Length Rule",
+        "body": "A bar's length is its exact share: `SplitBar` segments are the exact share of the total, `InlineBar` width is the exact share of the row maximum (2% floor so a non-zero value stays visible).",
+        "section": "layout"
+      },
+      {
+        "name": "The Tone Not Shadow Rule",
+        "body": "In-page panels, stat strips and tables never take a drop shadow; if it does not float, it separates by hairline.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do colour every zone and seller with `strandFor(name, universe)` against `useStrandUniverse()`, so the same name is the same strand on every screen.",
+      "Do use the fixed assignments: Gratis strand 12, Pagada strand 2, USD strand 1, BCV strand 3.",
+      "Do draw every strand as a ringed core (`StrandDot`, `--strand-cladding`) so Blanco and Negro read on both grounds.",
+      "Do group related figures in one `StatGrid` with shared hairlines.",
+      "Do keep controls at 32px and working text at 13px; labels at 12px muted.",
+      "Do set tabular figures on every amount and suffix the currency (USD or BCV) in muted small text.",
+      "Do reserve Geist Mono for serials, MACs, hosts and references.",
+      "Do build each screen header with `PageHeader`: 18px title, one-line description, actions right."
+    ],
+    "donts": [
+      "Don't use Signal Blue, status tones or Tailwind palette colours (`blue-500`, `emerald-600`) to encode a category; categories are strands.",
+      "Don't lay out KPIs as separate gapped cards or add drop shadows to in-page panels.",
+      "Don't colour a series with a local index or a chart library default; that breaks the Same Strand Rule.",
+      "Don't fill destructive actions with solid red; use the 12% wash and 25% border.",
+      "Don't add uppercase tracked kickers, eyebrows, emoji headings or gradient logos.",
+      "Don't let a bar's length round, pad or exaggerate its value beyond the 2% visibility floor."
+    ]
+  }
+}

@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { getWeekRange, type WeekRange } from "@/lib/week-utils";
 import { format } from "date-fns";
+import { Field, NativeSelect } from "@/components/app-ui";
+import { Input } from "@/components/ui/input";
 
 interface WeekSelectorProps {
   weeks: WeekRange[];
@@ -31,11 +33,10 @@ export function WeekSelector({ weeks, selectedWeek, onSelect }: WeekSelectorProp
   };
 
   return (
-    <div className="flex items-center gap-3">
-      <div className="flex flex-col gap-1">
-        <label className="text-xs text-muted-foreground font-medium">Semana</label>
-        <select
-          className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+    <div className="flex flex-wrap items-end gap-3">
+      <Field label="Semana">
+        <NativeSelect
+          className="w-full sm:w-[210px]"
           value={selectedWeek?.start.toISOString() ?? ""}
           onChange={(e) => handleDropdownChange(e.target.value)}
         >
@@ -45,17 +46,11 @@ export function WeekSelector({ weeks, selectedWeek, onSelect }: WeekSelectorProp
               {week.label}
             </option>
           ))}
-        </select>
-      </div>
-      <div className="flex flex-col gap-1">
-        <label className="text-xs text-muted-foreground font-medium">Elegir fecha (ajusta a Sáb-Vie)</label>
-        <input
-          type="date"
-          className="h-9 rounded-md border border-input bg-background px-3 text-sm"
-          value={dateValue}
-          onChange={(e) => handleDateChange(e.target.value)}
-        />
-      </div>
+        </NativeSelect>
+      </Field>
+      <Field label="O elige una fecha (ajusta a sáb–vie)">
+        <Input type="date" className="w-[160px]" value={dateValue} onChange={(e) => handleDateChange(e.target.value)} />
+      </Field>
     </div>
   );
 }

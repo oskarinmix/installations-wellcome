@@ -62,14 +62,14 @@ export function NuevaOperacionDialog({ isAdmin, onSuccess }: NuevaOperacionDialo
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" className="gap-2">
-          <Plus className="h-4 w-4" />
-          Nueva Operación
+        <Button>
+          <Plus />
+          Nueva operación
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Nueva Operación de Caja</DialogTitle>
+          <DialogTitle>Nueva operación de caja</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 pt-2">
           <div className="space-y-1.5">
@@ -78,10 +78,10 @@ export function NuevaOperacionDialog({ isAdmin, onSuccess }: NuevaOperacionDialo
               <button
                 type="button"
                 onClick={() => setType("DEPOSITO")}
-                className={`flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors ${
+                className={`flex h-8 flex-1 cursor-pointer items-center justify-center rounded-md border px-3 text-[13px] font-medium transition-colors ${
                   type === "DEPOSITO"
-                    ? "bg-green-100 border-green-500 text-green-800 dark:bg-green-950 dark:text-green-300"
-                    : "hover:bg-accent"
+                    ? "bg-success/12 border-success text-success-foreground"
+                    : "border-input text-muted-foreground hover:bg-accent hover:text-foreground"
                 }`}
               >
                 Depósito
@@ -89,10 +89,10 @@ export function NuevaOperacionDialog({ isAdmin, onSuccess }: NuevaOperacionDialo
               <button
                 type="button"
                 onClick={() => setType("RETIRO")}
-                className={`flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors ${
+                className={`flex h-8 flex-1 cursor-pointer items-center justify-center rounded-md border px-3 text-[13px] font-medium transition-colors ${
                   type === "RETIRO"
-                    ? "bg-red-100 border-red-500 text-red-800 dark:bg-red-950 dark:text-red-300"
-                    : "hover:bg-accent"
+                    ? "bg-destructive/12 border-destructive text-destructive-foreground"
+                    : "border-input text-muted-foreground hover:bg-accent hover:text-foreground"
                 }`}
               >
                 Retiro
@@ -108,10 +108,10 @@ export function NuevaOperacionDialog({ isAdmin, onSuccess }: NuevaOperacionDialo
                   key={c}
                   type="button"
                   onClick={() => setCurrency(c)}
-                  className={`flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors ${
+                  className={`flex h-8 flex-1 cursor-pointer items-center justify-center rounded-md border px-3 text-[13px] font-medium transition-colors ${
                     currency === c
-                      ? "bg-blue-100 border-blue-500 text-blue-800 dark:bg-blue-950 dark:text-blue-300"
-                      : "hover:bg-accent"
+                      ? "bg-primary/12 border-primary text-info-foreground"
+                      : "border-input text-muted-foreground hover:bg-accent hover:text-foreground"
                   }`}
                 >
                   {c === "USD" ? "USD ($)" : "BCV (Bs.)"}
@@ -131,7 +131,7 @@ export function NuevaOperacionDialog({ isAdmin, onSuccess }: NuevaOperacionDialo
               onChange={(e) => setAmount(e.target.value)}
               placeholder="0.00"
               required
-              className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+              className="w-full h-8 rounded-md border border-input bg-card px-2.5 text-[13px] outline-none transition-[border-color,box-shadow] hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 dark:bg-white/[0.02]"
             />
           </div>
 
@@ -143,7 +143,7 @@ export function NuevaOperacionDialog({ isAdmin, onSuccess }: NuevaOperacionDialo
               value={cedula}
               onChange={(e) => setCedula(e.target.value)}
               placeholder="Ej. 12345678"
-              className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+              className="w-full h-8 rounded-md border border-input bg-card px-2.5 text-[13px] outline-none transition-[border-color,box-shadow] hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 dark:bg-white/[0.02]"
             />
           </div>
 
@@ -156,12 +156,12 @@ export function NuevaOperacionDialog({ isAdmin, onSuccess }: NuevaOperacionDialo
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Descripción de la operación"
               required
-              className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+              className="w-full h-8 rounded-md border border-input bg-card px-2.5 text-[13px] outline-none transition-[border-color,box-shadow] hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 dark:bg-white/[0.02]"
             />
           </div>
 
           {error && (
-            <p className="text-sm text-red-500">{error}</p>
+            <p role="alert" className="text-[13px] text-destructive-foreground">{error}</p>
           )}
 
           <div className="flex gap-2 justify-end pt-2">

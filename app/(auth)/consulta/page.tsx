@@ -1,5 +1,9 @@
 "use client";
 
+import { StatGrid, Stat } from "@/components/app-ui";
+import { StrandDot } from "@/components/strand";
+import { money, amount } from "@/lib/format";
+
 import { useState, useEffect, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -8,16 +12,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  validateSellerPin,
-  getSellerDetail,
-  getSellerAvailableWeeks,
-  generateSellerReport,
-  getBcvRate,
-} from "@/lib/actions";
+  consultaLogin,
+  consultaLogout,
+  consultaReport,
+  consultaWeeks,
+  consultaGenerateReport,
+  consultaBcvRate,
+} from "@/lib/actions/consulta";
 import { getAvailableWeeks, getLastCompleteWeek, type WeekRange } from "@/lib/week-utils";
 import { Loader2, Download, LogOut, KeyRound, ShieldCheck, CalendarDays, TrendingUp } from "lucide-react";
 
-type SellerDetailData = Awaited<ReturnType<typeof getSellerDetail>>;
+type SellerDetailData = Awaited<ReturnType<typeof consultaReport>>;
 
 export default function ConsultPage() {
   // Auth
@@ -39,10 +44,10 @@ export default function ConsultPage() {
   const [pdfLoading, setPdfLoading] = useState(false);
   const [bcvRate, setBcvRate] = useState<number>(0);
 
-  const loadReport = useCallback(async (sid: number, week: WeekRange) => {
+  const loadReport = useCallback(async (week: WeekRange) => {
     setReportLoading(true);
     try {
-      const detail = await getSellerDetail(sid, week.start.toISOString(), week.end.toISOString());
+      const detail = await consultaReport(week.start.toISOString(), week.end.toISOString());
       setReportData(detail);
     } finally {
       setReportLoading(false);
@@ -51,17 +56,17 @@ export default function ConsultPage() {
 
   useEffect(() => {
     if (!authenticated) return;
-    getBcvRate().then((r) => setBcvRate(r.rate));
+    consultaBcvRate().then((r) => setBcvRate(r.rate));
   }, [authenticated]);
 
   useEffect(() => {
     if (!authedSellerId) return;
-    getSellerAvailableWeeks(authedSellerId).then((dates) => {
+    consultaWeeks().then((dates) => {
       const available = getAvailableWeeks(dates.map((d) => new Date(d)));
       setWeeks(available);
       const lastWeek = getLastCompleteWeek(available);
       setSelectedWeek(lastWeek);
-      if (lastWeek) loadReport(authedSellerId, lastWeek);
+      if (lastWeek) loadReport(lastWeek);
     });
   }, [authedSellerId, loadReport]);
 
@@ -79,13 +84,13 @@ export default function ConsultPage() {
     }
     setVerifying(true);
     try {
-      const result = await validateSellerPin(id, pin);
-      if (result.valid) {
-        setAuthedSellerId(id);
-        setSellerName(result.sellerName!);
+      const result = await consultaLogin(id, pin);
+      if (result.ok) {
+        setAuthedSellerId(result.sellerId);
+        setSellerName(result.sellerName);
         setAuthenticated(true);
       } else {
-        setError("ID o PIN incorrecto.");
+        setError(result.error);
       }
     } catch {
       setError("Ocurrió un error. Intenta de nuevo.");
@@ -96,9 +101,9 @@ export default function ConsultPage() {
 
   const handleWeekChange = (weekIso: string) => {
     const week = weeks.find((w) => w.start.toISOString() === weekIso);
-    if (week && authedSellerId) {
+    if (week) {
       setSelectedWeek(week);
-      loadReport(authedSellerId, week);
+      loadReport(week);
     }
   };
 
@@ -106,8 +111,7 @@ export default function ConsultPage() {
     if (!selectedWeek || !authedSellerId || !reportData) return;
     setPdfLoading(true);
     try {
-      const base64 = await generateSellerReport(
-        authedSellerId,
+      const base64 = await consultaGenerateReport(
         selectedWeek.start.toISOString(),
         selectedWeek.end.toISOString(),
         selectedWeek.label
@@ -125,7 +129,8 @@ export default function ConsultPage() {
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await consultaLogout();
     setAuthenticated(false);
     setAuthedSellerId(null);
     setSellerName("");
@@ -140,35 +145,33 @@ export default function ConsultPage() {
   if (!authenticated) {
     return (
       <div className="w-full max-w-sm">
-        <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 mb-4">
-            <ShieldCheck className="h-8 w-8 text-primary" />
-          </div>
-          <h1 className="text-2xl font-bold">Consulta de Vendedor</h1>
-          <p className="text-sm text-muted-foreground mt-1">
+        <div className="mb-5">
+          <h1 className="text-lg font-semibold tracking-[-0.015em]">Consulta de vendedor</h1>
+          <p className="mt-1 text-[13px] text-muted-foreground">
             Ingresa tus credenciales para ver tu reporte semanal.
           </p>
         </div>
 
-        <Card className="shadow-lg border-0 bg-card/80 backdrop-blur">
-          <CardContent className="pt-6">
+        <Card className="py-5 shadow-[0_24px_64px_-24px_rgb(0_0_0/0.5)]">
+          <CardContent>
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor="sellerId" className="text-sm font-medium">ID de Vendedor</Label>
+                <Label htmlFor="sellerId">ID de vendedor</Label>
                 <Input
                   id="sellerId"
-                  type="number"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
                   placeholder="Ej: 1"
                   value={sellerId}
-                  onChange={(e) => setSellerId(e.target.value)}
+                  onChange={(e) => setSellerId(e.target.value.replace(/\D/g, ""))}
                   required
                   autoFocus
-                  min={1}
-                  className="h-11"
+                  className="h-10"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="pin" className="text-sm font-medium flex items-center gap-1.5">
+                <Label htmlFor="pin">
                   <KeyRound className="h-3.5 w-3.5" /> PIN
                 </Label>
                 <Input
@@ -180,15 +183,15 @@ export default function ConsultPage() {
                   required
                   maxLength={4}
                   inputMode="numeric"
-                  className="h-11 tracking-[0.5em] text-center text-lg"
+                  className="h-10 text-center text-lg tracking-[0.5em] placeholder:text-sm placeholder:tracking-normal"
                 />
               </div>
               {error && (
-                <div className="rounded-lg bg-destructive/10 border border-destructive/20 px-3 py-2">
-                  <p className="text-sm text-destructive">{error}</p>
+                <div role="alert" className="rounded-md border border-destructive/25 bg-destructive/10 px-3 py-2">
+                  <p className="text-[13px] text-destructive-foreground">{error}</p>
                 </div>
               )}
-              <Button type="submit" className="w-full h-11 gap-2 text-base" disabled={verifying}>
+              <Button type="submit" size="lg" className="w-full" disabled={verifying}>
                 {verifying ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
@@ -207,15 +210,15 @@ export default function ConsultPage() {
   const totalCommission = (reportData?.commissionUSD ?? 0) + (reportData?.commissionBCV ?? 0);
 
   return (
-    <div className="w-full max-w-4xl mx-auto p-4 space-y-6">
+    <div className="mx-auto w-full max-w-4xl space-y-5 self-start">
       {/* Header */}
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 text-primary font-bold text-lg">
+          <div className="flex size-10 items-center justify-center rounded-full bg-foreground/[0.08] text-base font-semibold">
             {sellerName.charAt(0).toUpperCase()}
           </div>
           <div>
-            <h1 className="text-xl font-bold leading-tight">{sellerName}</h1>
+            <h1 className="text-lg leading-tight font-semibold tracking-[-0.015em]">{sellerName}</h1>
             <p className="text-xs text-muted-foreground">ID: {authedSellerId}</p>
           </div>
         </div>
@@ -225,12 +228,12 @@ export default function ConsultPage() {
       </div>
 
       {/* Week selector + PDF */}
-      <Card className="shadow-sm">
+      <Card className="gap-0 py-0">
         <CardContent className="py-3 flex items-center justify-between flex-wrap gap-3">
           <div className="flex items-center gap-3">
             <CalendarDays className="h-4 w-4 text-muted-foreground" />
             <select
-              className="h-9 rounded-md border border-input bg-background px-3 text-sm font-medium"
+              className="h-8 rounded-md border border-input bg-card px-2.5 text-[13px] outline-none transition-[border-color,box-shadow] hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 dark:bg-white/[0.02] font-medium"
               value={selectedWeek?.start.toISOString() ?? ""}
               onChange={(e) => handleWeekChange(e.target.value)}
             >
@@ -263,79 +266,45 @@ export default function ConsultPage() {
         </div>
       ) : !reportData || reportData.totalSales === 0 ? (
         <div className="flex flex-col items-center py-20 text-muted-foreground">
-          <span className="text-5xl mb-4">📭</span>
-          <p className="text-base font-medium">Sin ventas esta semana</p>
+          <p className="text-[13px] font-medium text-foreground">Sin ventas esta semana</p>
           <p className="text-xs mt-1">Selecciona otra semana para ver tu reporte.</p>
         </div>
       ) : (
         <div className="space-y-5">
-          {/* KPI Cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <Card className="border-0 shadow-sm bg-blue-50 dark:bg-blue-950/30">
-              <CardContent className="p-4 text-center">
-                <p className="text-[11px] text-muted-foreground font-medium uppercase tracking-wide">Ventas</p>
-                <p className="text-3xl font-bold mt-1">{reportData.totalSales}</p>
-              </CardContent>
-            </Card>
-            <Card className="border-0 shadow-sm bg-green-50 dark:bg-green-950/30">
-              <CardContent className="p-4 text-center">
-                <p className="text-[11px] text-muted-foreground font-medium uppercase tracking-wide">Gratis</p>
-                <p className="text-3xl font-bold text-green-600 dark:text-green-400 mt-1">{reportData.freeCount}</p>
-              </CardContent>
-            </Card>
-            <Card className="border-0 shadow-sm bg-purple-50 dark:bg-purple-950/30">
-              <CardContent className="p-4 text-center">
-                <p className="text-[11px] text-muted-foreground font-medium uppercase tracking-wide">Pagadas</p>
-                <p className="text-3xl font-bold text-purple-600 dark:text-purple-400 mt-1">{reportData.paidCount}</p>
-              </CardContent>
-            </Card>
-            <Card className="border-0 shadow-sm bg-amber-50 dark:bg-amber-950/30">
-              <CardContent className="p-4 text-center">
-                <p className="text-[11px] text-muted-foreground font-medium uppercase tracking-wide">Comisiones</p>
-                <div className="mt-1">
-                  {reportData.commissionUSD > 0 && (
-                    <p className="text-lg font-bold">${reportData.commissionUSD.toFixed(2)} <span className="text-xs font-normal text-muted-foreground">USD</span></p>
-                  )}
-                  {reportData.commissionBCV > 0 && (
-                    <p className="text-lg font-bold">${reportData.commissionBCV.toFixed(2)} <span className="text-xs font-normal text-muted-foreground">BCV</span></p>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+          {/* KPI */}
+          <StatGrid>
+            <Stat label="Ventas" value={reportData.totalSales} />
+            <Stat label={<><StrandDot strand={12} /> Gratis</>} value={reportData.freeCount} />
+            <Stat label={<><StrandDot strand={2} /> Pagadas</>} value={reportData.paidCount} />
+            <Stat
+              label="Comisiones"
+              value={reportData.commissionUSD > 0 ? money(reportData.commissionUSD) : money(reportData.commissionBCV)}
+              sub={reportData.commissionUSD > 0 && reportData.commissionBCV > 0 ? `${money(reportData.commissionBCV)} BCV` : reportData.commissionUSD > 0 ? "USD" : "BCV"}
+            />
+          </StatGrid>
 
           {/* Bs Conversion */}
           {bcvRate > 0 && reportData.commissionBCV > 0 && (
-            <Card className="border-amber-200 dark:border-amber-800 bg-gradient-to-r from-amber-50 to-yellow-50 dark:from-amber-950/30 dark:to-yellow-950/20 shadow-sm">
-              <CardContent className="py-4 px-5">
-                <div className="flex items-center justify-between flex-wrap gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xl">🇻🇪</span>
-                    <div>
-                      <p className="text-sm font-semibold">Comisión BCV en Bolívares</p>
-                      <p className="text-[11px] text-muted-foreground">Tasa BCV: {bcvRate.toFixed(2)} Bs/$</p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-2xl font-bold text-amber-700 dark:text-amber-400">
-                      {(reportData.commissionBCV * bcvRate).toFixed(2)} <span className="text-sm">Bs</span>
-                    </p>
-                    <p className="text-xs text-muted-foreground">(${reportData.commissionBCV.toFixed(2)} BCV)</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border border-warning/30 bg-warning/[0.07] px-4 py-3 text-[13px]">
+              <div>
+                <p className="font-medium">Comisión BCV en bolívares</p>
+                <p className="text-xs text-muted-foreground tabular-nums">Tasa BCV: {amount(bcvRate)} Bs/$ · {money(reportData.commissionBCV)} BCV</p>
+              </div>
+              <p className="ml-auto text-xl font-semibold text-warning-foreground tabular-nums">
+                {amount(reportData.commissionBCV * bcvRate)} <span className="text-sm">Bs</span>
+              </p>
+            </div>
           )}
 
           {/* Total commission highlight */}
           {totalCommission > 0 && (
-            <Card className="border-0 shadow-sm bg-gradient-to-r from-primary/5 to-primary/10">
-              <CardContent className="py-4 px-5 flex items-center justify-between">
+            <Card className="flex-row border-primary/25 bg-primary/[0.07] py-0">
+              <CardContent className="flex flex-1 items-center justify-between px-4 py-3">
                 <div className="flex items-center gap-2">
-                  <TrendingUp className="h-5 w-5 text-primary" />
-                  <p className="text-sm font-semibold">Total Comisiones (USD)</p>
+                  <TrendingUp className="size-4 text-info-foreground" />
+                  <p className="text-[13px] font-medium">Total comisiones (USD)</p>
                 </div>
-                <p className="text-2xl font-bold text-primary">${totalCommission.toFixed(2)}</p>
+                <p className="text-xl font-semibold text-info-foreground tabular-nums">{money(totalCommission)}</p>
               </CardContent>
             </Card>
           )}
@@ -344,10 +313,10 @@ export default function ConsultPage() {
           {(reportData.byPlan.length > 0 || reportData.byZone.length > 0) && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {reportData.byPlan.length > 0 && (
-                <Card className="shadow-sm">
+                <Card className="gap-0 py-0">
                   <CardHeader className="pb-2">
-                    <CardTitle className="text-sm flex items-center gap-1.5">
-                      <span>📋</span> Por Plan
+                    <CardTitle className="flex items-center gap-1.5 text-[13px]">
+                      Por Plan
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="pt-0">
@@ -357,7 +326,7 @@ export default function ConsultPage() {
                           <TableRow key={p.name} className="text-sm">
                             <TableCell className="py-2">{p.name}</TableCell>
                             <TableCell className="py-2 text-right">
-                              <Badge variant="secondary" className="font-mono">{p.count}</Badge>
+                              <Badge variant="secondary">{p.count}</Badge>
                             </TableCell>
                           </TableRow>
                         ))}
@@ -367,10 +336,10 @@ export default function ConsultPage() {
                 </Card>
               )}
               {reportData.byZone.length > 0 && (
-                <Card className="shadow-sm">
+                <Card className="gap-0 py-0">
                   <CardHeader className="pb-2">
-                    <CardTitle className="text-sm flex items-center gap-1.5">
-                      <span>📍</span> Por Zona
+                    <CardTitle className="flex items-center gap-1.5 text-[13px]">
+                      Por Zona
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="pt-0">
@@ -380,7 +349,7 @@ export default function ConsultPage() {
                           <TableRow key={z.name} className="text-sm">
                             <TableCell className="py-2">{z.name}</TableCell>
                             <TableCell className="py-2 text-right">
-                              <Badge variant="secondary" className="font-mono">{z.count}</Badge>
+                              <Badge variant="secondary">{z.count}</Badge>
                             </TableCell>
                           </TableRow>
                         ))}
@@ -393,18 +362,18 @@ export default function ConsultPage() {
           )}
 
           {/* Transactions */}
-          <Card className="shadow-sm">
+          <Card className="gap-0 py-0">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm flex items-center gap-1.5">
-                <span>📝</span> Transacciones
-                <Badge variant="outline" className="ml-1 font-mono">{reportData.transactions.length}</Badge>
+              <CardTitle className="flex items-center gap-1.5 text-[13px]">
+                Transacciones
+                <Badge variant="outline" className="ml-1">{reportData.transactions.length}</Badge>
               </CardTitle>
             </CardHeader>
             <CardContent className="pt-0">
               <div className="overflow-x-auto">
                 <Table>
                   <TableHeader>
-                    <TableRow className="text-xs bg-muted/40">
+                    <TableRow className="bg-muted text-xs">
                       <TableHead className="py-2">Fecha</TableHead>
                       <TableHead className="py-2">Cliente</TableHead>
                       <TableHead className="py-2">Plan</TableHead>
@@ -427,8 +396,8 @@ export default function ConsultPage() {
                         <TableCell className="py-2 max-w-[160px] truncate">{tx.customerName}</TableCell>
                         <TableCell className="py-2 whitespace-nowrap">{tx.plan}</TableCell>
                         <TableCell className="py-2">
-                          <Badge variant={tx.installationType === "FREE" ? "secondary" : "default"} className="text-[10px]">
-                            {tx.installationType === "FREE" ? "GRATIS" : "PAGADA"}
+                          <Badge variant={tx.installationType === "FREE" ? "secondary" : "default"} className="text-3xs">
+                            {tx.installationType === "FREE" ? "Gratis" : "Pagada"}
                           </Badge>
                         </TableCell>
                         <TableCell className="py-2 text-right font-mono">
@@ -437,7 +406,7 @@ export default function ConsultPage() {
                         <TableCell className="py-2 text-right font-mono">
                           {tx.installationFee != null ? `$${tx.installationFee.toFixed(2)}` : "—"}
                         </TableCell>
-                        <TableCell className="py-2 text-right font-mono font-semibold text-primary">
+                        <TableCell className="py-2 text-right font-semibold">
                           ${tx.sellerCommission.toFixed(2)}
                         </TableCell>
                         <TableCell className="py-2">{tx.paymentMethod}</TableCell>

@@ -1,8 +1,10 @@
+import "server-only";
 import { Client, type ClientChannel } from "ssh2";
 import {
   SshAuthError, SshConnectionError, SshTimeoutError,
   type SshCredentials,
 } from "./types";
+import { verifyOltHostKey } from "./host-key";
 
 const PROMPT_RE = /[#>]\s*$|[Pp]assword[:\s]*$/;
 const MORE_RE = /--\s*[Mm]ore\s*--/;
@@ -35,6 +37,7 @@ export class SshClient {
         username: this.creds.username,
         password: this.creds.password,
         readyTimeout: 10_000,
+        hostVerifier: (key: Buffer) => verifyOltHostKey(key),
       });
     });
 

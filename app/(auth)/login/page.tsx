@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,16 +10,33 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
 
+// Same message for unknown email, wrong password or disabled account, so the
+// form never reveals whether an email is registered.
+const GENERIC_ERROR = "Correo o contraseña incorrectos.";
+const RATE_LIMIT_ERROR = "Demasiados intentos. Espera un minuto e inténtalo de nuevo.";
+
 export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginForm />
+    </Suspense>
+  );
+}
+
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const activated = searchParams.get("activada") === "1";
+  const oauthError = searchParams.get("error");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(
+    oauthError ? "No se pudo iniciar sesión con Google. Usa una cuenta autorizada." : "",
+  );
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -34,7 +50,7 @@ export default function LoginPage() {
     });
 
     if (error) {
-      setError(error.message ?? "Error al iniciar sesión");
+      setError(error.status === 429 ? RATE_LIMIT_ERROR : GENERIC_ERROR);
       setLoading(false);
       return;
     }
@@ -46,37 +62,40 @@ export default function LoginPage() {
     await authClient.signIn.social({
       provider: "google",
       callbackURL: "/dashboard",
+      errorCallbackURL: "/login",
     });
   }
 
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader className="text-center">
-        <div className="flex justify-center mb-2">
-          <span className="text-3xl">📡</span>
-        </div>
-        <CardTitle className="text-2xl">Bienvenido</CardTitle>
-        <CardDescription>Inicia sesión en tu cuenta Wellcomm</CardDescription>
+    <Card className="w-full max-w-[380px] gap-5 py-5 shadow-[0_24px_64px_-24px_rgb(0_0_0/0.5)]">
+      <CardHeader className="gap-1.5 border-b pb-4">
+        <CardTitle className="text-lg tracking-[-0.015em]">Bienvenido</CardTitle>
+        <CardDescription className="text-[13px]">Inicia sesión en tu cuenta Wellcomm</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          {activated && !error && (
+            <div role="status" className="rounded-md border border-success/25 bg-success/10 px-3 py-2 text-[13px] text-success-foreground">
+              Cuenta activada. Inicia sesión con tu correo y tu nueva contraseña.
+            </div>
+          )}
           {error && (
-            <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+            <div role="alert" className="rounded-md border border-destructive/25 bg-destructive/10 px-3 py-2 text-[13px] text-destructive-foreground">
               {error}
             </div>
           )}
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="email">Correo electrónico</Label>
             <Input
               id="email"
               type="email"
-              placeholder="you@example.com"
+              placeholder="tu@correo.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
             />
           </div>
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="password">Contraseña</Label>
             <Input
               id="password"
@@ -88,14 +107,14 @@ export default function LoginPage() {
             />
           </div>
           <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? "Iniciando sesión..." : "Iniciar Sesión"}
+            {loading ? "Iniciando sesión..." : "Iniciar sesión"}
           </Button>
         </form>
         <div className="relative my-4">
           <div className="absolute inset-0 flex items-center">
             <div className="w-full border-t" />
           </div>
-          <div className="relative flex justify-center text-xs uppercase">
+          <div className="relative flex justify-center text-xs">
             <span className="bg-card px-2 text-muted-foreground">o</span>
           </div>
         </div>
@@ -105,7 +124,7 @@ export default function LoginPage() {
           onClick={handleGoogle}
           type="button"
         >
-          <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24">
+          <svg className="size-4" viewBox="0 0 24 24" aria-hidden>
             <path
               d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"
               fill="#4285F4"
@@ -126,14 +145,6 @@ export default function LoginPage() {
           Continuar con Google
         </Button>
       </CardContent>
-      <CardFooter className="justify-center">
-        <p className="text-sm text-muted-foreground">
-          ¿No tienes una cuenta?{" "}
-          <Link href="/signup" className="text-primary hover:underline font-medium">
-            Regístrate
-          </Link>
-        </p>
-      </CardFooter>
     </Card>
   );
 }

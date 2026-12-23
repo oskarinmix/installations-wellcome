@@ -3,8 +3,10 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { MultiSelect } from "@/components/ui/multi-select";
+import { Field } from "@/components/app-ui";
+import { StrandDot } from "@/components/strand";
+import { RotateCcw } from "lucide-react";
 
 interface FilterBarProps {
   sellers: string[];
@@ -20,57 +22,54 @@ interface FilterBarProps {
   onChange: (key: string, value: string | string[]) => void;
   onClear: () => void;
   disableDates?: boolean;
+  /** Controls placed before the standard filters (e.g. a week picker). */
+  leading?: React.ReactNode;
 }
 
-export function FilterBar({ sellers, zones, filters, onChange, onClear, disableDates }: FilterBarProps) {
+export function FilterBar({ sellers, zones, filters, onChange, onClear, disableDates, leading }: FilterBarProps) {
   return (
-    <div className="flex flex-wrap gap-4 items-end">
-      <div className="space-y-1">
-        <Label className="text-xs">Fecha Inicio</Label>
+    <div className="flex flex-wrap items-end gap-x-3 gap-y-3 rounded-lg border bg-card px-3 py-3">
+      {leading}
+      <Field label="Desde">
         <Input
           type="date"
           value={filters.startDate}
           onChange={(e) => onChange("startDate", e.target.value)}
-          className="w-full sm:w-[160px]"
+          className="w-full sm:w-[136px]"
           disabled={disableDates}
         />
-      </div>
-      <div className="space-y-1">
-        <Label className="text-xs">Fecha Fin</Label>
+      </Field>
+      <Field label="Hasta">
         <Input
           type="date"
           value={filters.endDate}
           onChange={(e) => onChange("endDate", e.target.value)}
-          className="w-full sm:w-[160px]"
+          className="w-full sm:w-[136px]"
           disabled={disableDates}
         />
-      </div>
-      <div className="space-y-1">
-        <Label className="text-xs">Vendedor</Label>
+      </Field>
+      <Field label="Vendedor">
         <Select value={filters.seller || "all"} onValueChange={(v) => onChange("seller", v === "all" ? "" : v)}>
-          <SelectTrigger className="w-full sm:w-[180px]">
-            <SelectValue placeholder="Todos los Vendedores" />
+          <SelectTrigger className="w-full sm:w-[168px]">
+            <SelectValue placeholder="Todos" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Todos los Vendedores</SelectItem>
+            <SelectItem value="all">Todos</SelectItem>
             {sellers.map((s) => (
-              <SelectItem key={s} value={s}>{s}</SelectItem>
+              <SelectItem key={s} value={s}>
+                <StrandDot name={s} universe={sellers} />
+                {s}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>
-      </div>
-      <div className="space-y-1">
-        <Label className="text-xs">Zona</Label>
-        <MultiSelect
-          options={zones}
-          value={filters.zones}
-          onValueChange={(v) => onChange("zones", v)}
-        />
-      </div>
-      <div className="space-y-1">
-        <Label className="text-xs">Moneda</Label>
+      </Field>
+      <Field label="Zona">
+        <MultiSelect options={zones} value={filters.zones} onValueChange={(v) => onChange("zones", v)} />
+      </Field>
+      <Field label="Moneda">
         <Select value={filters.currency || "all"} onValueChange={(v) => onChange("currency", v === "all" ? "" : v)}>
-          <SelectTrigger className="w-full sm:w-[130px]">
+          <SelectTrigger className="w-full sm:w-[100px]">
             <SelectValue placeholder="Todas" />
           </SelectTrigger>
           <SelectContent>
@@ -79,22 +78,24 @@ export function FilterBar({ sellers, zones, filters, onChange, onClear, disableD
             <SelectItem value="BCV">BCV</SelectItem>
           </SelectContent>
         </Select>
-      </div>
-      <div className="space-y-1">
-        <Label className="text-xs">Tipo</Label>
-        <Select value={filters.installationType || "all"} onValueChange={(v) => onChange("installationType", v === "all" ? "" : v)}>
-          <SelectTrigger className="w-full sm:w-[130px]">
-            <SelectValue placeholder="Todos" />
+      </Field>
+      <Field label="Instalación">
+        <Select
+          value={filters.installationType || "all"}
+          onValueChange={(v) => onChange("installationType", v === "all" ? "" : v)}
+        >
+          <SelectTrigger className="w-full sm:w-[108px]">
+            <SelectValue placeholder="Todas" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Todos</SelectItem>
-            <SelectItem value="FREE">FREE</SelectItem>
-            <SelectItem value="PAID">PAID</SelectItem>
+            <SelectItem value="all">Todas</SelectItem>
+            <SelectItem value="FREE">Gratis</SelectItem>
+            <SelectItem value="PAID">Pagada</SelectItem>
           </SelectContent>
         </Select>
-      </div>
-      <Button variant="outline" size="sm" onClick={onClear}>
-        Limpiar
+      </Field>
+      <Button variant="ghost" size="icon" onClick={onClear} className="ml-auto" aria-label="Limpiar filtros" title="Limpiar filtros">
+        <RotateCcw />
       </Button>
     </div>
   );

@@ -7,6 +7,11 @@ import type { CajaOperacionRow, CajaFilters } from "@/lib/actions/caja";
 import { updateCajaStatus, deleteCajaOperacion, marcarCajaValidado, procesarValidacionPago } from "@/lib/actions/caja";
 import { EditOperacionDialog } from "@/components/caja/edit-operacion-dialog";
 import { ValidarPagoDialog } from "@/components/caja/validar-pago-dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Field, NativeSelect, EmptyState } from "@/components/app-ui";
+import { amount } from "@/lib/format";
+import { ArrowDownLeft, ArrowUpRight, Check, Loader2, Pencil, Search, ShieldCheck, Trash2, Vault, X } from "lucide-react";
 
 interface OperacionesTableProps {
   rows: CajaOperacionRow[];
@@ -17,10 +22,10 @@ interface OperacionesTableProps {
   onRefresh: () => void;
 }
 
-const STATUS_STYLES: Record<string, string> = {
-  CARGADO: "bg-yellow-100 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-300",
-  REGISTRADO: "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300",
-  CANCELADO: "bg-red-100 text-red-500 dark:bg-red-950 dark:text-red-400",
+const STATUS_TONE: Record<string, string> = {
+  CARGADO: "bg-warning",
+  REGISTRADO: "bg-success",
+  CANCELADO: "bg-destructive",
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -29,10 +34,14 @@ const STATUS_LABELS: Record<string, string> = {
   CANCELADO: "Cancelado",
 };
 
-const TYPE_STYLES: Record<string, string> = {
-  DEPOSITO: "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300",
-  RETIRO: "bg-red-100 text-red-500 dark:bg-red-950 dark:text-red-400",
-};
+function StatusDot({ tone, children }: { tone: string; children: React.ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 text-[13px]">
+      <span aria-hidden className={cn("size-1.5 rounded-full", tone)} />
+      {children}
+    </span>
+  );
+}
 
 export function OperacionesTable({
   rows,
@@ -105,186 +114,183 @@ export function OperacionesTable({
         onValidated={handleManualValidated}
       />
       {/* Filter bar */}
-      <div className="flex flex-wrap gap-3 items-end">
-        <input
-          type="text"
-          placeholder="Buscar descripción..."
-          value={filters.search ?? ""}
-          onChange={(e) => setFilter("search", e.target.value || undefined)}
-          className="h-9 rounded-md border border-input bg-background px-3 text-sm w-52"
-        />
-        <select
-          value={filters.currency ?? ""}
-          onChange={(e) => setFilter("currency", (e.target.value as "USD" | "BCV") || undefined)}
-          className="h-9 rounded-md border border-input bg-background px-3 text-sm"
-        >
-          <option value="">Todas las monedas</option>
-          <option value="USD">USD</option>
-          <option value="BCV">BCV</option>
-        </select>
-        <select
-          value={filters.type ?? ""}
-          onChange={(e) => setFilter("type", (e.target.value as "DEPOSITO" | "RETIRO") || undefined)}
-          className="h-9 rounded-md border border-input bg-background px-3 text-sm"
-        >
-          <option value="">Todos los tipos</option>
-          <option value="DEPOSITO">Depósito</option>
-          <option value="RETIRO">Retiro</option>
-        </select>
-        <select
-          value={filters.status ?? ""}
-          onChange={(e) =>
-            setFilter("status", (e.target.value as "CARGADO" | "REGISTRADO" | "CANCELADO") || undefined)
-          }
-          className="h-9 rounded-md border border-input bg-background px-3 text-sm"
-        >
-          <option value="">Todos los estados</option>
-          <option value="CARGADO">Cargado</option>
-          <option value="REGISTRADO">Registrado</option>
-          <option value="CANCELADO">Cancelado</option>
-        </select>
-        <input
-          type="date"
-          value={filters.startDate ?? ""}
-          onChange={(e) => setFilter("startDate", e.target.value || undefined)}
-          className="h-9 rounded-md border border-input bg-background px-3 text-sm"
-        />
-        <input
-          type="date"
-          value={filters.endDate ?? ""}
-          onChange={(e) => setFilter("endDate", e.target.value || undefined)}
-          className="h-9 rounded-md border border-input bg-background px-3 text-sm"
-        />
-        {Object.values(filters).some(Boolean) && (
-          <button
-            onClick={() => onFiltersChange({})}
-            className="h-9 px-3 rounded-md border text-sm text-muted-foreground hover:bg-accent"
+      <div className="flex flex-wrap items-end gap-x-3 gap-y-3 rounded-lg border bg-card px-3 py-3">
+        <Field label="Buscar" className="w-full sm:w-56">
+          <div className="relative">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              type="text"
+              placeholder="Descripción..."
+              value={filters.search ?? ""}
+              onChange={(e) => setFilter("search", e.target.value || undefined)}
+              className="pl-8"
+            />
+          </div>
+        </Field>
+        <Field label="Moneda">
+          <NativeSelect
+            value={filters.currency ?? ""}
+            onChange={(e) => setFilter("currency", (e.target.value as "USD" | "BCV") || undefined)}
           >
-            Limpiar
-          </button>
+            <option value="">Todas</option>
+            <option value="USD">USD</option>
+            <option value="BCV">BCV</option>
+          </NativeSelect>
+        </Field>
+        <Field label="Tipo">
+          <NativeSelect
+            value={filters.type ?? ""}
+            onChange={(e) => setFilter("type", (e.target.value as "DEPOSITO" | "RETIRO") || undefined)}
+          >
+            <option value="">Todos</option>
+            <option value="DEPOSITO">Depósito</option>
+            <option value="RETIRO">Retiro</option>
+          </NativeSelect>
+        </Field>
+        <Field label="Estado">
+          <NativeSelect
+            value={filters.status ?? ""}
+            onChange={(e) =>
+              setFilter("status", (e.target.value as "CARGADO" | "REGISTRADO" | "CANCELADO") || undefined)
+            }
+          >
+            <option value="">Todos</option>
+            <option value="CARGADO">Cargado</option>
+            <option value="REGISTRADO">Registrado</option>
+            <option value="CANCELADO">Cancelado</option>
+          </NativeSelect>
+        </Field>
+        <Field label="Desde">
+          <Input
+            type="date"
+            value={filters.startDate ?? ""}
+            onChange={(e) => setFilter("startDate", e.target.value || undefined)}
+            className="w-[148px]"
+          />
+        </Field>
+        <Field label="Hasta">
+          <Input
+            type="date"
+            value={filters.endDate ?? ""}
+            onChange={(e) => setFilter("endDate", e.target.value || undefined)}
+            className="w-[148px]"
+          />
+        </Field>
+        {Object.values(filters).some(Boolean) && (
+          <Button variant="ghost" onClick={() => onFiltersChange({})} className="ml-auto">
+            <X /> Limpiar
+          </Button>
         )}
       </div>
 
       {/* Table */}
-      <div className="rounded-lg border overflow-x-auto">
+      <div className="overflow-x-auto rounded-lg border bg-card">
         {rows.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-            <span className="text-4xl mb-3">🏦</span>
-            <p>No hay operaciones</p>
-          </div>
+          <EmptyState
+            icon={<Vault />}
+            title="No hay operaciones"
+            description={Object.values(filters).some(Boolean) ? "Ninguna operación coincide con los filtros." : "Registra la primera con “Nueva operación”."}
+          />
         ) : (
-          <table className="w-full text-sm">
+          <table className="w-full text-[13px] tabular-nums">
             <thead>
-              <tr className="bg-muted/50 text-left text-muted-foreground">
-                <th className="p-3">Fecha</th>
-                <th className="p-3">Tipo</th>
-                <th className="p-3">Descripción</th>
-                <th className="p-3">Cédula</th>
-                <th className="p-3 text-right">Monto</th>
-                <th className="p-3">Moneda</th>
-                <th className="p-3">Estado</th>
-                <th className="p-3">Validado</th>
-                <th className="p-3">Cargado por</th>
-                <th className="p-3">Registrado por</th>
-                {showAcciones && <th className="p-3">Acciones</th>}
+              <tr className="border-b bg-muted text-left text-xs text-muted-foreground">
+                <th className="h-8 px-3 font-medium">Fecha</th>
+                <th className="h-8 px-3 font-medium">Tipo</th>
+                <th className="h-8 px-3 font-medium">Descripción</th>
+                <th className="h-8 px-3 font-medium">Cédula</th>
+                <th className="h-8 px-3 text-right font-medium">Monto</th>
+                <th className="h-8 px-3 font-medium">Moneda</th>
+                <th className="h-8 px-3 font-medium">Estado</th>
+                <th className="h-8 px-3 font-medium">Validado</th>
+                <th className="h-8 px-3 font-medium">Cargado por</th>
+                <th className="h-8 px-3 font-medium">Registrado por</th>
+                {showAcciones && <th className="h-8 px-3 text-right font-medium"><span className="sr-only">Acciones</span></th>}
               </tr>
             </thead>
-            <tbody>
-              {rows.map((row) => (
+            <tbody className="divide-y">
+              {rows.map((row) => {
+                const busy = actionLoading === row.id;
+                return (
                 <tr
                   key={row.id}
                   className={cn(
-                    "border-t hover:bg-muted/30 transition-colors",
-                    row.status === "CANCELADO" && "opacity-50"
+                    "group transition-colors duration-100 hover:bg-accent/60",
+                    row.status === "CANCELADO" && "text-muted-foreground [&_td]:line-through [&_td]:decoration-muted-foreground/40 [&_td:last-child]:no-underline"
                   )}
                 >
-                  <td className="p-3 text-muted-foreground whitespace-nowrap">
+                  <td className="h-10 px-3 whitespace-nowrap text-muted-foreground">
                     {new Date(row.createdAt).toLocaleDateString("es-VE")}
                   </td>
-                  <td className="p-3">
-                    <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium", TYPE_STYLES[row.type])}>
-                      {row.type === "DEPOSITO" ? "↑ Depósito" : "↓ Retiro"}
+                  <td className="px-3 whitespace-nowrap">
+                    <span className={cn("inline-flex items-center gap-1 text-[13px]", row.type === "DEPOSITO" ? "text-success-foreground" : "text-destructive-foreground")}>
+                      {row.type === "DEPOSITO" ? <ArrowDownLeft className="size-3.5" /> : <ArrowUpRight className="size-3.5" />}
+                      {row.type === "DEPOSITO" ? "Depósito" : "Retiro"}
                     </span>
                   </td>
-                  <td className="p-3 max-w-xs truncate">{row.description}</td>
-                  <td className="p-3 text-muted-foreground whitespace-nowrap">{row.cedula ?? "—"}</td>
-                  <td className={cn("p-3 text-right font-medium", row.type === "DEPOSITO" ? "text-green-600" : "text-red-500")}>
-                    {row.type === "RETIRO" ? "-" : "+"}
-                    {row.currency === "USD" ? "$" : "Bs."}{row.amount.toFixed(2)}
+                  <td className="max-w-xs truncate px-3" title={row.description}>{row.description}</td>
+                  <td className="px-3 whitespace-nowrap font-mono text-xs text-muted-foreground">{row.cedula ?? "—"}</td>
+                  <td className={cn("px-3 text-right font-medium whitespace-nowrap", row.type === "DEPOSITO" ? "text-success-foreground" : "text-destructive-foreground")}>
+                    {row.type === "RETIRO" ? "−" : "+"}
+                    {row.currency === "USD" ? "$" : "Bs. "}{amount(row.amount)}
                   </td>
-                  <td className="p-3 text-muted-foreground">{row.currency}</td>
-                  <td className="p-3">
-                    <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium", STATUS_STYLES[row.status])}>
-                      {STATUS_LABELS[row.status]}
-                    </span>
+                  <td className="px-3 text-muted-foreground">{row.currency}</td>
+                  <td className="px-3 whitespace-nowrap">
+                    <StatusDot tone={STATUS_TONE[row.status]}>{STATUS_LABELS[row.status]}</StatusDot>
                   </td>
-                  <td className="p-3">
-                    <span
-                      className={cn(
-                        "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium",
-                        row.validado
-                          ? "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300"
-                          : "bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400"
-                      )}
-                    >
-                      {row.validado ? "Validado" : "Pendiente"}
-                    </span>
+                  <td className="px-3 whitespace-nowrap">
+                    {row.validado ? (
+                      <span className="inline-flex items-center gap-1 text-success-foreground"><Check className="size-3.5" /> Validado</span>
+                    ) : (
+                      <span className="text-muted-foreground">Pendiente</span>
+                    )}
                   </td>
-                  <td className="p-3 text-muted-foreground">{row.createdByName}</td>
-                  <td className="p-3 text-muted-foreground">{row.updatedByName ?? "—"}</td>
+                  <td className="px-3 whitespace-nowrap text-muted-foreground">{row.createdByName}</td>
+                  <td className="px-3 whitespace-nowrap text-muted-foreground">{row.updatedByName ?? "—"}</td>
                   {showAcciones && (
-                    <td className="p-3">
-                      <div className="flex gap-1">
+                    <td className="px-2">
+                      <div className="flex items-center justify-end gap-1">
+                        {canValidarPago && !row.validado && row.cedula && (
+                          <Button size="xs" variant="outline" onClick={() => handleValidarPago(row)} disabled={busy}>
+                            {busy ? <Loader2 className="animate-spin" /> : <ShieldCheck />}
+                            Validar pago
+                          </Button>
+                        )}
                         {isAdmin && row.status === "CARGADO" && (
-                          <button
-                            onClick={() => handleStatusChange(row.id, "REGISTRADO")}
-                            disabled={actionLoading === row.id}
-                            className="rounded px-2 py-1 text-xs font-medium bg-green-100 text-green-800 hover:bg-green-200 dark:bg-green-950 dark:text-green-300 disabled:opacity-50"
-                          >
-                            {actionLoading === row.id ? "..." : "Registrar"}
-                          </button>
+                          <Button size="xs" variant="outline" onClick={() => handleStatusChange(row.id, "REGISTRADO")} disabled={busy}>
+                            {busy ? <Loader2 className="animate-spin" /> : <Check />}
+                            Registrar
+                          </Button>
                         )}
                         {isAdmin && row.status !== "CANCELADO" && (
-                          <button
-                            onClick={() => handleStatusChange(row.id, "CANCELADO")}
-                            disabled={actionLoading === row.id}
-                            className="rounded px-2 py-1 text-xs font-medium bg-red-100 text-red-600 hover:bg-red-200 dark:bg-red-950 dark:text-red-400 disabled:opacity-50"
-                          >
-                            {actionLoading === row.id ? "..." : "Cancelar"}
-                          </button>
+                          <Button size="xs" variant="ghost" onClick={() => handleStatusChange(row.id, "CANCELADO")} disabled={busy}>
+                            Cancelar
+                          </Button>
                         )}
                         {isAdmin && (
-                          <button
-                            onClick={() => setEditRow(row)}
-                            disabled={actionLoading === row.id}
-                            className="rounded px-2 py-1 text-xs font-medium bg-blue-100 text-blue-700 hover:bg-blue-200 dark:bg-blue-950 dark:text-blue-300 disabled:opacity-50"
-                          >
-                            Editar
-                          </button>
+                          <Button size="icon-xs" variant="ghost" onClick={() => setEditRow(row)} disabled={busy} aria-label="Editar operación" title="Editar">
+                            <Pencil />
+                          </Button>
                         )}
                         {isAdmin && (
-                          <button
+                          <Button
+                            size="icon-xs"
+                            variant="ghost"
                             onClick={() => handleDelete(row.id)}
-                            disabled={actionLoading === row.id}
-                            className="rounded px-2 py-1 text-xs font-medium bg-gray-100 text-gray-700 hover:bg-red-100 hover:text-red-700 dark:bg-gray-800 dark:text-gray-300 disabled:opacity-50"
+                            disabled={busy}
+                            aria-label="Eliminar operación"
+                            title="Eliminar"
+                            className="hover:bg-destructive/12 hover:text-destructive-foreground"
                           >
-                            {actionLoading === row.id ? "..." : "Eliminar"}
-                          </button>
-                        )}
-                        {canValidarPago && !row.validado && row.cedula && (
-                          <button
-                            onClick={() => handleValidarPago(row)}
-                            disabled={actionLoading === row.id}
-                            className="rounded px-2 py-1 text-xs font-medium bg-purple-100 text-purple-700 hover:bg-purple-200 dark:bg-purple-950 dark:text-purple-300 disabled:opacity-50"
-                          >
-                            {actionLoading === row.id ? "..." : "Validar pago"}
-                          </button>
+                            <Trash2 />
+                          </Button>
                         )}
                       </div>
                     </td>
                   )}
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         )}

@@ -11,15 +11,15 @@ export function RebootButton(props: { oltId: string; ponPort: string; onuIndex: 
       variant="destructive"
       disabled={pending}
       onClick={() => {
-        if (!confirm("Reboot this ONU?")) return;
+        if (!confirm("¿Reiniciar esta ONU?")) return;
         start(async () => {
           const r = await rebootOnu(props);
-          if (r.ok) toast.success("Reboot command sent");
+          if (r.ok) toast.success("Orden de reinicio enviada");
           else toast.error(r.error);
         });
       }}
     >
-      {pending ? "Sending..." : "Reboot ONU"}
+      {pending ? "Enviando..." : "Reiniciar ONU"}
     </Button>
   );
 }

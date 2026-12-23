@@ -4,10 +4,12 @@ import { prisma } from "./prisma";
 import { parseExcelFile, type ParseResult } from "./excel-parser";
 import type { Currency, InstallationType } from "@/lib/generated/prisma/client";
 import { getUserRole } from "./get-user-role";
+import { requireAdmin as requireAdminGuard, requireRole, requireUser } from "./auth-guard";
 
 // ── BCV Rate ──
 
 export async function getBcvRate(): Promise<{ rate: number; date: string }> {
+  await requireUser();
   const latest = await prisma.bcvRate.findFirst({
     orderBy: { effectiveDate: "desc" },
   });
@@ -49,39 +51,10 @@ export async function getCurrentUserRole() {
 }
 
 async function requireAdmin() {
-  const role = await getUserRole();
-  if (role !== "admin") {
-    throw new Error("Unauthorized: admin access required");
-  }
+  await requireAdminGuard();
 }
 
-// ── User Management ──
-
-export async function getAllUsers() {
-  await requireAdmin();
-  const users = await prisma.user.findMany({
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      role: true,
-      createdAt: true,
-    },
-    orderBy: { createdAt: "asc" },
-  });
-  return users.map((u) => ({
-    ...u,
-    role: u.role as "admin" | "agent" | "cashier",
-  }));
-}
-
-export async function updateUserRole(userId: string, role: "admin" | "agent" | "cashier") {
-  await requireAdmin();
-  await prisma.user.update({
-    where: { id: userId },
-    data: { role },
-  });
-}
+// User management lives in lib/actions/users.ts (admin-only, invite-based).
 
 // ── Commission Config ──
 
@@ -92,12 +65,17 @@ type CommissionConfigData = {
   installerPaidPercentage: number;
 };
 
-export async function getCommissionConfig(): Promise<CommissionConfigData> {
+async function loadCommissionConfig(): Promise<CommissionConfigData> {
   const config = await prisma.commissionConfig.findFirst();
   if (config) return config;
   return prisma.commissionConfig.create({
     data: {},
   });
+}
+
+export async function getCommissionConfig(): Promise<CommissionConfigData> {
+  await requireAdmin();
+  return loadCommissionConfig();
 }
 
 export async function updateCommissionConfig(data: {
@@ -309,6 +287,7 @@ export async function uploadFile(formData: FormData): Promise<ParseResult & { up
 }
 
 export async function getUploads() {
+  await requireAdmin();
   return prisma.upload.findMany({
     orderBy: { uploadedAt: "desc" },
     select: {
@@ -363,6 +342,7 @@ function buildWhere(filters: SalesFilters) {
 // ── Sales Actions ──
 
 export async function getSales(filters: SalesFilters) {
+  await requireAdmin();
   const where = buildWhere(filters);
   const sales = await prisma.sale.findMany({
     where,
@@ -380,6 +360,7 @@ export async function getSales(filters: SalesFilters) {
 // ── Plan Prices (from DB) ──
 
 export async function getPlanPrices() {
+  await requireRole("admin", "agent");
   return prisma.plan.findMany({
     orderBy: { name: "asc" },
     select: { id: true, name: true, price: true },
@@ -416,6 +397,7 @@ export async function deletePlan(id: number) {
 // ── Filter Options ──
 
 export async function getFilterOptions(uploadId: number) {
+  await requireAdmin();
   const [sellers, zones] = await Promise.all([
     prisma.sale.findMany({
       where: { uploadId },
@@ -440,13 +422,14 @@ export async function getFilterOptions(uploadId: number) {
 // ── Dashboard Actions ──
 
 export async function getDashboardData(filters: SalesFilters) {
+  await requireAdmin();
   const where = buildWhere(filters);
   const [sales, config, ruleMap] = await Promise.all([
     prisma.sale.findMany({
       where,
       include: { planRef: { select: { price: true } } },
     }),
-    getCommissionConfig(),
+    loadCommissionConfig(),
     buildSellerRuleMap(),
   ]);
 
@@ -529,10 +512,11 @@ export async function getDashboardData(filters: SalesFilters) {
 // ── Seller Report Actions ──
 
 export async function getSellerReport(filters: SalesFilters) {
+  await requireAdmin();
   const where = buildWhere(filters);
   const [sales, config, ruleMap] = await Promise.all([
     prisma.sale.findMany({ where, include: { planRef: { select: { price: true } } } }),
-    getCommissionConfig(),
+    loadCommissionConfig(),
     buildSellerRuleMap(),
   ]);
 
@@ -600,6 +584,7 @@ export async function getSellerReport(filters: SalesFilters) {
 // ── Seller CRUD ──
 
 export async function getSellersList() {
+  await requireRole("admin", "agent");
   return prisma.seller.findMany({
     select: { id: true, name: true },
     orderBy: { name: "asc" },
@@ -630,6 +615,7 @@ export async function updateSeller(id: number, name: string, pin?: string) {
 // ── Seller PIN Validation ──
 
 export async function validateSellerPin(sellerId: number, pin: string) {
+  await requireAdmin();
   const seller = await prisma.seller.findUnique({
     where: { id: sellerId },
     select: { name: true, pin: true },
@@ -645,6 +631,7 @@ export async function validateSellerPin(sellerId: number, pin: string) {
 // ── Global Sellers List ──
 
 export async function getAllSellers(weekStart?: string, weekEnd?: string) {
+  await requireAdmin();
   const dateFilter = weekStart && weekEnd
     ? { transactionDate: { gte: new Date(weekStart), lte: new Date(weekEnd) } }
     : undefined;
@@ -665,7 +652,7 @@ export async function getAllSellers(weekStart?: string, weekEnd?: string) {
         commissionRule: true,
       },
     }),
-    getCommissionConfig(),
+    loadCommissionConfig(),
   ]);
 
   return sellers
@@ -716,6 +703,7 @@ export async function getAllSellers(weekStart?: string, weekEnd?: string) {
 // ── Seller Detail (week-filtered) ──
 
 export async function getSellerDetail(sellerId: number, weekStart?: string, weekEnd?: string) {
+  await requireAdmin();
   const seller = await prisma.seller.findUnique({
     where: { id: sellerId },
     select: { name: true, commissionRule: true },
@@ -736,7 +724,7 @@ export async function getSellerDetail(sellerId: number, weekStart?: string, week
       orderBy: { transactionDate: "desc" },
       include: { planRef: { select: { price: true } } },
     }),
-    getCommissionConfig(),
+    loadCommissionConfig(),
   ]);
 
   let totalSales = 0;
@@ -815,6 +803,7 @@ export async function getSellerDetail(sellerId: number, weekStart?: string, week
 // ── Seller Available Weeks ──
 
 export async function getSellerAvailableWeeks(sellerId: number) {
+  await requireAdmin();
   const sales = await prisma.sale.findMany({
     where: { sellerId },
     select: { transactionDate: true },
@@ -824,6 +813,7 @@ export async function getSellerAvailableWeeks(sellerId: number) {
 }
 
 export async function getAllAvailableWeeks() {
+  await requireRole("admin", "agent");
   const sales = await prisma.sale.findMany({
     select: { transactionDate: true },
     orderBy: { transactionDate: "desc" },
@@ -839,6 +829,7 @@ export async function generateSellerReport(
   weekEnd: string,
   weekLabel: string
 ) {
+  await requireAdmin();
   const { generateSellerPdf } = await import("./generate-pdf");
   const [detail, bcv] = await Promise.all([
     getSellerDetail(sellerId, weekStart, weekEnd),
@@ -855,6 +846,7 @@ export async function generateSellerReport(
 // ── Bulk Seller Reports ──
 
 export async function getSellersSummaryForWeek(weekStart: string, weekEnd: string) {
+  await requireAdmin();
   const sellers = await prisma.seller.findMany({
     include: {
       sales: {
@@ -903,7 +895,7 @@ export async function generateWeeklySummary(
   await requireAdmin();
   const { generateWeeklySummaryPdf } = await import("./generate-pdf");
 
-  const config = await getCommissionConfig();
+  const config = await loadCommissionConfig();
   const bcv = await getBcvRate();
 
   const toStart = (s: string) => new Date(s.length === 10 ? s + "T00:00:00.000Z" : s);
@@ -983,6 +975,7 @@ export interface InstallationsFilters {
 }
 
 export async function getAllInstallations(filters: InstallationsFilters) {
+  await requireRole("admin", "agent");
   const where: Record<string, unknown> = {};
 
   if (filters.seller) where.sellerName = filters.seller;
@@ -1017,7 +1010,7 @@ export async function getAllInstallations(filters: InstallationsFilters) {
       orderBy: { transactionDate: "desc" },
       include: { planRef: { select: { price: true } } },
     }),
-    getCommissionConfig(),
+    loadCommissionConfig(),
     buildSellerRuleMap(),
   ]);
 
@@ -1039,6 +1032,7 @@ export async function getAllInstallations(filters: InstallationsFilters) {
 }
 
 export async function getGlobalFilterOptions() {
+  await requireRole("admin", "agent");
   const [sellers, zones] = await Promise.all([
     prisma.seller.findMany({
       where: { sales: { some: {} } },
@@ -1061,6 +1055,7 @@ export async function getGlobalFilterOptions() {
 // ── Zones ──
 
 export async function getZones(): Promise<string[]> {
+  await requireRole("admin", "agent");
   const zones = await prisma.sale.findMany({
     select: { zone: true },
     distinct: ["zone"],
@@ -1084,6 +1079,7 @@ export async function createInstallation(data: {
   referenceCode?: string;
   installationFee?: number;
 }) {
+  await requireRole("admin", "agent");
   if (!data.paymentMethod?.trim()) throw new Error("Payment method is required");
 
   const seller = await prisma.seller.findUnique({ where: { id: data.sellerId }, select: { name: true } });
@@ -1116,13 +1112,14 @@ export async function createInstallation(data: {
 // ── Installer Report Actions ──
 
 export async function getInstallerReport(filters: SalesFilters) {
+  await requireAdmin();
   const where = buildWhere(filters);
   const [sales, config, ruleMap] = await Promise.all([
     prisma.sale.findMany({
       where,
       include: { planRef: { select: { price: true } } },
     }),
-    getCommissionConfig(),
+    loadCommissionConfig(),
     buildSellerRuleMap(),
   ]);
 
@@ -1207,6 +1204,7 @@ export async function deleteInstallation(id: number) {
 }
 
 export async function consultarCliente(cedula: string): Promise<{ data?: unknown; error?: string; notFound?: boolean }> {
+  await requireRole("admin", "agent");
   const baseUrl = process.env.CONSULTA_API_URL || "https://cliente.protelecom.com.ve";
   try {
     const res = await fetch(
@@ -1221,8 +1219,9 @@ export async function consultarCliente(cedula: string): Promise<{ data?: unknown
     }
     const data = await res.json();
     return { data };
-  } catch (error: any) {
-    console.error("Error al consultar cliente:", error?.message || error);
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : error;
+    console.error("Error al consultar cliente:", message);
     return { error: "No se pudo conectar con el servidor externo." };
   }
 }

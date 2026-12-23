@@ -7,6 +7,7 @@ import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
 import { authClient } from "@/lib/auth-client";
 import { getCurrentUserRole } from "@/lib/actions";
+import { FiberMark } from "@/components/strand";
 import {
   LayoutDashboard,
   Wrench,
@@ -21,18 +22,48 @@ import {
   UserSearch,
   Vault,
   Router,
+  UserCog,
 } from "lucide-react";
 
-const navItems = [
-  { href: "/dashboard", label: "Panel", icon: LayoutDashboard, adminOnly: true },
-  { href: "/installations", label: "Instalaciones", icon: Wrench },
-  { href: "/caja", label: "Caja", icon: Vault, cajaOnly: true },
-  { href: "/sellers", label: "Vendedores", icon: Users, adminOnly: true },
-  { href: "/reports", label: "Reportes", icon: FileText, adminOnly: true },
-  { href: "/check-user", label: "Consultar Cliente", icon: UserSearch, adminOnly: true },
-  { href: "/olts", label: "OLTs", icon: Router, adminOnly: true },
-  { href: "/settings", label: "Configuración", icon: Settings, adminOnly: true },
+type NavItem = {
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  adminOnly?: boolean;
+  cajaOnly?: boolean;
+};
+
+const navGroups: { label: string; items: NavItem[] }[] = [
+  {
+    label: "Ventas",
+    items: [
+      { href: "/dashboard", label: "Panel", icon: LayoutDashboard, adminOnly: true },
+      { href: "/installations", label: "Instalaciones", icon: Wrench },
+      { href: "/sellers", label: "Vendedores", icon: Users, adminOnly: true },
+      { href: "/reports", label: "Reportes", icon: FileText, adminOnly: true },
+    ],
+  },
+  {
+    label: "Operaciones",
+    items: [
+      { href: "/caja", label: "Caja", icon: Vault, cajaOnly: true },
+      { href: "/check-user", label: "Consultar Cliente", icon: UserSearch, adminOnly: true },
+    ],
+  },
+  {
+    label: "Red",
+    items: [{ href: "/olts", label: "OLTs", icon: Router, adminOnly: true }],
+  },
+  {
+    label: "Sistema",
+    items: [
+      { href: "/users", label: "Usuarios", icon: UserCog, adminOnly: true },
+      { href: "/settings", label: "Configuración", icon: Settings, adminOnly: true },
+    ],
+  },
 ];
+
+const roleLabel: Record<string, string> = { admin: "Admin", agent: "Agente", cashier: "Caja" };
 
 export function SidebarNav() {
   const pathname = usePathname();
@@ -40,98 +71,128 @@ export function SidebarNav() {
   const { theme, setTheme } = useTheme();
   const { data: session } = authClient.useSession();
   const [role, setRole] = useState<"admin" | "agent" | "cashier" | null>(null);
+  const [roleLoaded, setRoleLoaded] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobilePath, setMobilePath] = useState(pathname);
 
   useEffect(() => {
-    getCurrentUserRole().then((res) => setRole(res?.role ?? null));
+    getCurrentUserRole()
+      .then((res) => setRole(res?.role ?? null))
+      .catch(() => setRole(null))
+      .finally(() => setRoleLoaded(true));
   }, []);
 
-  // Close drawer on route change
-  useEffect(() => {
+  // Close drawer on route change without a setState-in-effect.
+  if (pathname !== mobilePath) {
+    setMobilePath(pathname);
     setMobileOpen(false);
-  }, [pathname]);
+  }
 
   async function handleSignOut() {
     await authClient.signOut();
     router.push("/login");
   }
 
+  const homeHref = role === "cashier" ? "/caja" : role === "agent" ? "/installations" : "/dashboard";
+
+  function canSee(item: NavItem) {
+    if (item.adminOnly) return role === "admin";
+    if (item.cajaOnly) return role === "admin" || role === "cashier";
+    if (role === "cashier") return false;
+    return true;
+  }
+
+  const email = session?.user?.email ?? "";
+  const initial = (session?.user?.name || email || "?").charAt(0).toUpperCase();
+
   const sidebarContent = (
     <>
-      <div className="flex h-14 items-center border-b px-4 gap-2">
-        <span className="text-xl">📡</span>
-        <Link href={role === "cashier" ? "/caja" : role === "agent" ? "/installations" : "/dashboard"} className="font-bold text-lg bg-gradient-to-r from-blue-600 to-violet-600 bg-clip-text text-transparent">
-          Wellcomm
+      <div className="flex h-13 shrink-0 items-center gap-2.5 px-4">
+        <Link href={homeHref} className="flex items-center gap-2.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/60">
+          <FiberMark />
+          <span className="text-[13px] font-semibold tracking-[-0.01em]">Wellcomm</span>
         </Link>
         <button
-          className="ml-auto md:hidden p-1 rounded-md hover:bg-accent"
+          className="ml-auto rounded-md p-1 text-muted-foreground hover:bg-sidebar-accent hover:text-foreground md:hidden"
           onClick={() => setMobileOpen(false)}
+          aria-label="Cerrar menú"
         >
-          <X className="h-5 w-5" />
+          <X className="size-4" />
         </button>
       </div>
-      <nav className="flex flex-col gap-1 p-3 flex-1">
-        {navItems
-          .filter((item) => {
-            if (item.adminOnly) return role === "admin";
-            if (item.cajaOnly) return role === "admin" || role === "cashier";
-            if (role === "cashier") return false;
-            return true;
-          })
-          .map((item) => {
-            const Icon = item.icon;
-            const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all hover:bg-accent",
-                  isActive
-                    ? "bg-accent text-accent-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <Icon className="h-4 w-4" />
-                {item.label}
-              </Link>
-            );
-          })}
-      </nav>
-      <div className="p-3 border-t flex flex-col gap-1">
-        {session?.user && (
-          <div className="px-3 py-2 text-xs text-muted-foreground truncate flex items-center gap-1.5">
-            <span className="truncate">{session.user.email}</span>
-            {role && (
-              <span className={cn(
-                "shrink-0 inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-medium",
-                role === "admin"
-                  ? "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300"
-                  : role === "cashier"
-                  ? "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
-                  : "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
-              )}>
-                {role}
-              </span>
-            )}
+      <nav className="flex flex-1 flex-col gap-4 overflow-y-auto px-2 pt-2 pb-4" aria-label="Principal">
+        {!roleLoaded ? (
+          <div className="space-y-1.5 px-2 pt-1">
+            {Array.from({ length: 6 }, (_, i) => (
+              <div key={i} className="h-7 animate-pulse rounded-md bg-foreground/[0.05]" />
+            ))}
           </div>
+        ) : (
+          navGroups.map((group) => {
+            const items = group.items.filter(canSee);
+            if (items.length === 0) return null;
+            return (
+              <div key={group.label} className="flex flex-col gap-px">
+                <div className="px-2.5 pb-1 text-2xs font-medium text-sidebar-muted-foreground/80">
+                  {group.label}
+                </div>
+                {items.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      aria-current={isActive ? "page" : undefined}
+                      className={cn(
+                        "group flex h-8 items-center gap-2.5 rounded-md px-2.5 text-[13px] transition-colors duration-100 outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+                        isActive
+                          ? "bg-sidebar-accent font-medium text-sidebar-foreground shadow-[inset_0_0_0_1px_var(--border)]"
+                          : "text-sidebar-muted-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-foreground",
+                      )}
+                    >
+                      <Icon
+                        className={cn(
+                          "size-4 shrink-0",
+                          isActive ? "text-primary" : "text-sidebar-muted-foreground group-hover:text-sidebar-foreground",
+                        )}
+                      />
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            );
+          })
         )}
-        <button
-          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-          className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all hover:bg-accent text-muted-foreground hover:text-foreground w-full"
-        >
-          <Sun className="h-4 w-4 hidden dark:block" />
-          <Moon className="h-4 w-4 block dark:hidden" />
-          <span className="dark:hidden">Modo Oscuro</span>
-          <span className="hidden dark:inline">Modo Claro</span>
-        </button>
-        <button
-          onClick={handleSignOut}
-          className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all hover:bg-accent text-muted-foreground hover:text-foreground w-full"
-        >
-          <LogOut className="h-4 w-4" />
-          Cerrar Sesión
-        </button>
+      </nav>
+      <div className="shrink-0 border-t border-sidebar-border p-2">
+        <div className="flex items-center gap-2 rounded-md px-2 py-1.5">
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-foreground/[0.08] text-xs font-semibold">
+            {initial}
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-xs font-medium">{email || "\u00A0"}</div>
+            {role && <div className="text-2xs text-sidebar-muted-foreground">{roleLabel[role] ?? role}</div>}
+          </div>
+          <button
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            className="rounded-md p-1.5 text-sidebar-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
+            aria-label="Cambiar tema claro u oscuro"
+            title="Cambiar tema"
+          >
+            <Sun className="hidden size-4 dark:block" />
+            <Moon className="block size-4 dark:hidden" />
+          </button>
+          <button
+            onClick={handleSignOut}
+            className="rounded-md p-1.5 text-sidebar-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
+            aria-label="Cerrar sesión"
+            title="Cerrar sesión"
+          >
+            <LogOut className="size-4" />
+          </button>
+        </div>
       </div>
     </>
   );
@@ -139,39 +200,37 @@ export function SidebarNav() {
   return (
     <>
       {/* Mobile top bar */}
-      <div className="fixed top-0 left-0 right-0 z-20 flex md:hidden h-14 items-center border-b bg-card px-4 gap-3">
+      <div className="fixed top-0 right-0 left-0 z-20 flex h-12 items-center gap-2.5 border-b bg-sidebar/95 px-3 backdrop-blur md:hidden">
         <button
-          className="p-1.5 rounded-md hover:bg-accent"
+          className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
           onClick={() => setMobileOpen(true)}
+          aria-label="Abrir menú"
         >
-          <Menu className="h-5 w-5" />
+          <Menu className="size-4" />
         </button>
-        <span className="text-xl">📡</span>
-        <Link href={role === "cashier" ? "/caja" : role === "agent" ? "/installations" : "/dashboard"} className="font-bold text-lg bg-gradient-to-r from-blue-600 to-violet-600 bg-clip-text text-transparent">
-          Wellcomm
+        <Link href={homeHref} className="flex items-center gap-2">
+          <FiberMark />
+          <span className="text-[13px] font-semibold tracking-[-0.01em]">Wellcomm</span>
         </Link>
       </div>
 
       {/* Mobile drawer backdrop */}
       {mobileOpen && (
-        <div
-          className="fixed inset-0 z-30 bg-black/50 md:hidden"
-          onClick={() => setMobileOpen(false)}
-        />
+        <div className="fixed inset-0 z-30 bg-black/60 md:hidden" onClick={() => setMobileOpen(false)} />
       )}
 
       {/* Mobile drawer */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-40 w-56 border-r bg-card flex flex-col transition-transform duration-200 md:hidden",
-          mobileOpen ? "translate-x-0" : "-translate-x-full"
+          "fixed inset-y-0 left-0 z-40 flex w-56 flex-col border-r border-sidebar-border bg-sidebar transition-transform duration-200 ease-out md:hidden",
+          mobileOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
         {sidebarContent}
       </aside>
 
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-10 w-56 border-r bg-card flex-col hidden md:flex">
+      <aside className="fixed inset-y-0 left-0 z-10 hidden w-56 flex-col border-r border-sidebar-border bg-sidebar md:flex">
         {sidebarContent}
       </aside>
     </>

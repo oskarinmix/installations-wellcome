@@ -129,15 +129,35 @@ model User {
   emailVerified Boolean   @default(false)
   image         String?
   role          Role      @default(agent)
+  disabledAt    DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
+  invitationsSent Invitation[] @relation("InvitationInvitedBy")
   cajaCreated   CajaOperacion[] @relation("CajaCreatedBy")
   cajaUpdated   CajaOperacion[] @relation("CajaUpdatedBy")
 
   @@unique([email])
   @@map("user")
+}
+
+model Invitation {
+  id          String    @id @default(cuid())
+  email       String
+  name        String
+  role        Role      @default(agent)
+  tokenHash   String
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  revokedAt   DateTime?
+  invitedById String
+  invitedBy   User      @relation("InvitationInvitedBy", fields: [invitedById], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+
+  @@unique([tokenHash])
+  @@index([email])
+  @@index([invitedById])
 }
 
 model Session {

@@ -17,6 +17,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { StrandDot } from "@/components/strand";
 
 interface MultiSelectProps {
   options: string[];
@@ -24,14 +25,17 @@ interface MultiSelectProps {
   onValueChange: (value: string[]) => void;
   placeholder?: string;
   className?: string;
+  /** Show each option with its fiber strand colour. */
+  withStrands?: boolean;
 }
 
 export function MultiSelect({
   options,
   value,
   onValueChange,
-  placeholder = "Select...",
+  placeholder = "Seleccionar...",
   className,
+  withStrands = true,
 }: MultiSelectProps) {
   const [open, setOpen] = React.useState(false);
 
@@ -51,9 +55,9 @@ export function MultiSelect({
 
   let label = placeholder;
   if (allSelected || noneSelected) {
-    label = `All (${options.length})`;
+    label = `Todas (${options.length})`;
   } else {
-    label = `${value.length} selected`;
+    label = value.length === 1 ? value[0] : `${value.length} seleccionadas`;
   }
 
   return (
@@ -64,20 +68,21 @@ export function MultiSelect({
           role="combobox"
           aria-expanded={open}
           className={cn(
-            "w-[180px] justify-between font-normal",
+            "w-[160px] justify-between font-normal",
+            !noneSelected && !allSelected && "border-primary/40",
             noneSelected && "text-muted-foreground",
             className
           )}
         >
           <span className="truncate">{label}</span>
-          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+          <ChevronsUpDown className="ml-1 size-3.5 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[220px] p-0" align="start">
         <Command>
-          <CommandInput placeholder="Search zones..." />
+          <CommandInput placeholder="Buscar zona..." />
           <CommandList>
-            <CommandEmpty>No zones found.</CommandEmpty>
+            <CommandEmpty>Sin resultados.</CommandEmpty>
             <CommandGroup>
               <CommandItem
                 onSelect={allSelected ? deselectAll : selectAll}
@@ -89,7 +94,7 @@ export function MultiSelect({
                     allSelected ? "opacity-100" : "opacity-0"
                   )}
                 />
-                {allSelected ? "Deselect All" : "Select All"}
+                {allSelected ? "Quitar todas" : "Seleccionar todas"}
               </CommandItem>
               {options.map((option) => (
                 <CommandItem
@@ -103,6 +108,7 @@ export function MultiSelect({
                       value.includes(option) ? "opacity-100" : "opacity-0"
                     )}
                   />
+                  {withStrands && <StrandDot name={option} universe={options} className="mr-1" />}
                   {option}
                 </CommandItem>
               ))}

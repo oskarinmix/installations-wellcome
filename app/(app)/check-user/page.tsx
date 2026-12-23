@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/app-ui";
 import { useState } from "react";
 import { Search, User, Phone, MapPin, Calendar, Wifi, CreditCard, AlertCircle, Loader2 } from "lucide-react";
 import { consultarCliente } from "@/lib/actions";
@@ -44,7 +45,7 @@ function InfoRow({ label, value }: { label: string; value: unknown }) {
   if (value === null || value === undefined || value === "") return null;
   return (
     <div className="flex flex-col sm:flex-row sm:items-start gap-0.5 sm:gap-3 py-2 border-b last:border-0">
-      <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide min-w-[160px]">
+      <span className="text-xs font-medium text-muted-foreground min-w-[160px]">
         {label}
       </span>
       <span className="text-sm font-medium break-all">{String(value)}</span>
@@ -122,18 +123,13 @@ export default function CheckUserPage() {
     : [];
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Consultar Cliente</h1>
-        <p className="text-muted-foreground text-sm mt-1">
-          Busca un cliente por número de cédula.
-        </p>
-      </div>
+    <div className="mx-auto max-w-2xl space-y-5">
+      <PageHeader title="Consultar cliente" description="Busca un cliente por número de cédula." />
 
       {/* Search form */}
       <form onSubmit={handleSearch} className="flex gap-2">
         <div className="relative flex-1">
-          <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <User className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
             inputMode="numeric"
@@ -141,13 +137,13 @@ export default function CheckUserPage() {
             value={cedula}
             onChange={(e) => setCedula(e.target.value.replace(/\D/g, "").slice(0, 8))}
             placeholder="Ej: 12345678"
-            className="w-full pl-9 pr-4 py-2 rounded-lg border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+            aria-label="Cédula" className="h-10 w-full rounded-lg border border-input bg-card pr-4 pl-9 text-sm tabular-nums outline-none transition-[border-color,box-shadow] hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 dark:bg-white/[0.02]"
           />
         </div>
         <button
           type="submit"
           disabled={loading || !isValidCedula}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 text-[13px] font-medium text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] transition-colors hover:bg-primary/88 disabled:cursor-not-allowed disabled:opacity-45"
         >
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -160,7 +156,7 @@ export default function CheckUserPage() {
 
       {/* Error */}
       {error && (
-        <div className="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-destructive text-sm">
+        <div role="alert" className="flex items-start gap-3 rounded-lg border border-destructive/25 bg-destructive/10 px-4 py-3 text-[13px] text-destructive-foreground">
           <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
           {error}
         </div>
@@ -168,11 +164,11 @@ export default function CheckUserPage() {
 
       {/* Results */}
       {records.map((record, idx) => (
-        <div key={idx} className="rounded-xl border bg-card shadow-sm overflow-hidden">
+        <div key={idx} className="overflow-hidden rounded-lg border bg-card">
           {/* Card header */}
-          <div className="flex items-center gap-3 px-5 py-4 border-b bg-muted/30">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <User className="h-5 w-5" />
+          <div className="flex items-center gap-3 border-b px-4 py-3">
+            <div className="flex size-8 items-center justify-center rounded-full bg-foreground/[0.08] text-muted-foreground">
+              <User className="size-4" />
             </div>
             <div>
               <p className="font-semibold text-sm">
@@ -185,14 +181,14 @@ export default function CheckUserPage() {
               </p>
             </div>
             {(record.status || record.estado_servicio) && (
-              <span className="ml-auto text-xs font-medium px-2 py-0.5 rounded-full bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400">
+              <span className="ml-auto inline-flex items-center gap-1.5 text-xs font-medium text-success-foreground"><span aria-hidden className="size-1.5 rounded-full bg-success" />
                 {String(record.status ?? record.estado_servicio)}
               </span>
             )}
           </div>
 
           {/* Card body */}
-          <div className="px-5 py-3">
+          <div className="px-4 py-2">
             {Object.entries(record).map(([key, value]) => {
               if (key === "servicios") return null; // rendered separately below
               if (typeof value === "object" && value !== null) return null; // skip unknown nested objects
@@ -202,10 +198,10 @@ export default function CheckUserPage() {
 
           {/* Servicios sub-section */}
           {record.servicios && (
-            <div className="mx-5 mb-4 rounded-lg border bg-muted/20 overflow-hidden">
-              <div className="flex items-center gap-2 px-4 py-2 border-b bg-muted/40">
-                <Wifi className="h-3.5 w-3.5 text-primary" />
-                <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <div className="mx-4 mb-4 overflow-hidden rounded-lg border">
+              <div className="flex items-center gap-2 border-b bg-muted px-4 py-2">
+                <Wifi className="size-3.5 text-muted-foreground" />
+                <span className="text-xs font-medium text-muted-foreground">
                   Servicios
                 </span>
               </div>
@@ -218,14 +214,14 @@ export default function CheckUserPage() {
           )}
 
           {/* Cambiar clave wifi */}
-          <div className="px-5 pb-4">
+          <div className="flex justify-end border-t px-4 py-3">
             <a
               href={`https://clavewifi.wct.com.ve/?i=${encodeURIComponent(String(record.id ?? ""))}&c=${encodeURIComponent(String(record.cedula ?? cedula).replace(/\D/g, ""))}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-input px-3 text-[13px] font-medium transition-colors hover:border-border-strong hover:bg-accent"
             >
-              <Wifi className="h-4 w-4" />
+              <Wifi className="size-4" />
               Cambiar clave wifi
             </a>
           </div>
@@ -234,8 +230,8 @@ export default function CheckUserPage() {
 
       {/* Not found */}
       {notFound && (
-        <div className="flex flex-col items-center gap-2 py-10 text-muted-foreground text-sm">
-          <User className="h-8 w-8 opacity-30" />
+        <div className="flex flex-col items-center gap-2 rounded-lg border bg-card py-12 text-[13px] text-muted-foreground">
+          <User className="size-6 opacity-40" />
           <p>No se encontró ningún cliente con la cédula <span className="font-medium text-foreground">{cedula}</span>.</p>
         </div>
       )}

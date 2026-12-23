@@ -1,3 +1,4 @@
+import "server-only";
 import { randomBytes, createCipheriv, createDecipheriv } from "node:crypto";
 
 const ALGO = "aes-256-gcm";

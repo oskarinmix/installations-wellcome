@@ -12,12 +12,12 @@ export function RefreshButton({ oltId }: { oltId: string }) {
       onClick={() =>
         start(async () => {
           const r = await refreshOnuList(oltId);
-          if (r.ok) toast.success(`Refreshed ${r.data.count} ONUs`);
+          if (r.ok) toast.success(`${r.data.count} ONUs actualizadas`);
           else toast.error(r.error);
         })
       }
     >
-      {pending ? "Refreshing..." : "Refresh"}
+      {pending ? "Actualizando..." : "Actualizar"}
     </Button>
   );
 }

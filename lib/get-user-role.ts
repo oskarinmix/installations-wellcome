@@ -1,61 +1,15 @@
-import { cookies } from "next/headers";
-import { prisma } from "./prisma";
+import "server-only";
+import { getActiveUser } from "./auth-guard";
+
+// Both helpers validate the session through better-auth and treat
+// disabled users (disabledAt set) as having no access.
 
 export async function getUserRole(): Promise<"admin" | "agent" | "cashier" | null> {
-  try {
-    const cookieStore = await cookies();
-
-    const rawToken =
-      cookieStore.get("better-auth.session_token")?.value ??
-      cookieStore.get("__Secure-better-auth.session_token")?.value;
-
-    if (!rawToken) return null;
-
-    const token = rawToken.split(".")[0];
-
-    const session = await prisma.session.findUnique({
-      where: { token },
-      select: {
-        expiresAt: true,
-        user: { select: { role: true } },
-      },
-    });
-
-    if (!session || session.expiresAt < new Date()) return null;
-
-    return session.user.role as "admin" | "agent" | "cashier";
-  } catch {
-    return null;
-  }
+  const user = await getActiveUser();
+  return user?.role ?? null;
 }
 
 export async function getAuthUser(): Promise<{ id: string; role: "admin" | "agent" | "cashier" } | null> {
-  try {
-    const cookieStore = await cookies();
-
-    const rawToken =
-      cookieStore.get("better-auth.session_token")?.value ??
-      cookieStore.get("__Secure-better-auth.session_token")?.value;
-
-    if (!rawToken) return null;
-
-    const token = rawToken.split(".")[0];
-
-    const session = await prisma.session.findUnique({
-      where: { token },
-      select: {
-        expiresAt: true,
-        user: { select: { id: true, role: true } },
-      },
-    });
-
-    if (!session || session.expiresAt < new Date()) return null;
-
-    return {
-      id: session.user.id,
-      role: session.user.role as "admin" | "agent" | "cashier",
-    };
-  } catch {
-    return null;
-  }
+  const user = await getActiveUser();
+  return user ? { id: user.id, role: user.role } : null;
 }

@@ -102,7 +102,7 @@ export function PromesaPagoDialog({ open, onClose }: PromesaPagoDialogProps) {
                 onChange={(e) => setCedula(e.target.value)}
                 placeholder="Ej. 12345678"
                 required
-                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+                className="w-full h-8 rounded-md border border-input bg-card px-2.5 text-[13px] outline-none transition-[border-color,box-shadow] hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 dark:bg-white/[0.02]"
               />
               <Button type="submit" disabled={searching}>
                 {searching ? "Buscando..." : "Buscar"}
@@ -114,14 +114,14 @@ export function PromesaPagoDialog({ open, onClose }: PromesaPagoDialogProps) {
         {facturas != null && (
           <div className="space-y-2">
             {facturas.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No hay facturas vencidas para este cliente.</p>
+              <p className="text-[13px] text-muted-foreground">No hay facturas vencidas para este cliente.</p>
             ) : (
               facturas.map((f) => (
                 <label
                   key={f.id}
                   className={cn(
-                    "flex items-center justify-between rounded-md border px-3 py-2 text-sm cursor-pointer",
-                    selectedId === f.id ? "border-blue-500 bg-blue-50 dark:bg-blue-950" : "hover:bg-accent"
+                  "flex items-center justify-between rounded-md border px-3 py-2 text-sm cursor-pointer",
+                    selectedId === f.id ? "border-primary bg-primary/[0.07] " : "border-input text-muted-foreground hover:bg-accent hover:text-foreground"
                   )}
                 >
                   <span className="flex items-center gap-2">
@@ -148,7 +148,7 @@ export function PromesaPagoDialog({ open, onClose }: PromesaPagoDialogProps) {
                 id="promesa-dias"
                 value={dias}
                 onChange={(e) => setDias(Number(e.target.value))}
-                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+                className="w-full h-8 rounded-md border border-input bg-card px-2.5 text-[13px] outline-none transition-[border-color,box-shadow] hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 dark:bg-white/[0.02]"
               >
                 {DIAS_OPCIONES.map((d) => (
                   <option key={d} value={d}>
@@ -165,14 +165,14 @@ export function PromesaPagoDialog({ open, onClose }: PromesaPagoDialogProps) {
                 value={descripcion}
                 onChange={(e) => setDescripcion(e.target.value)}
                 placeholder="Motivo de la promesa"
-                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+                className="w-full h-8 rounded-md border border-input bg-card px-2.5 text-[13px] outline-none transition-[border-color,box-shadow] hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 dark:bg-white/[0.02]"
               />
             </div>
           </div>
         )}
 
-        {error && <p className="text-sm text-red-500">{error}</p>}
-        {success && <p className="text-sm text-green-600">Promesa de pago registrada correctamente.</p>}
+        {error && <p role="alert" className="text-[13px] text-destructive-foreground">{error}</p>}
+        {success && <p className="text-[13px] text-success-foreground">Promesa de pago registrada correctamente.</p>}
 
         <div className="flex gap-2 justify-end pt-2">
           <Button type="button" variant="outline" onClick={handleClose}>

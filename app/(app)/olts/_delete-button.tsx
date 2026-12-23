@@ -15,14 +15,14 @@ export function DeleteOltButton({ id, name }: { id: string; name: string }) {
     <Button
       variant="ghost"
       size="icon"
-      className="size-7 text-muted-foreground hover:text-destructive"
+      className="size-7 text-muted-foreground hover:bg-destructive/12 hover:text-destructive-foreground" aria-label={`Eliminar ${name}`} title="Eliminar"
       disabled={pending}
       onClick={() => {
-        if (!confirm(`Delete "${name}"? This will remove all associated ONUs.`)) return;
+        if (!confirm(`¿Eliminar "${name}"? Se eliminarán también sus ONUs.`)) return;
         start(async () => {
           const r = await deleteOlt(id);
           if (!r.ok) { toast.error(r.error); return; }
-          toast.success("OLT deleted");
+          toast.success("OLT eliminada");
           router.refresh();
         });
       }}

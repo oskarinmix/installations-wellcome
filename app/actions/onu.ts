@@ -6,17 +6,37 @@ import { prisma } from "@/lib/prisma";
 import {
   listOnus, rebootOnu as rebootOnuCmd, authorizeOnu as authorizeOnuCmd,
 } from "@/lib/vsol";
+import { AuthError, requireAdmin } from "@/lib/auth-guard";
 import type { ActionResult } from "./olt";
+
+function unauthorized(): ActionResult<never> {
+  return { ok: false, error: "No autorizado" };
+}
+
+function logAndGeneric(context: string, e: unknown, message: string): ActionResult<never> {
+  console.error(context, e instanceof Error ? e.message : e);
+  return { ok: false, error: message };
+}
 
 export async function refreshOnuList(oltId: string): Promise<ActionResult<{ count: number }>> {
   try {
-    const onus = await listOnus(oltId);
+    await requireAdmin();
+  } catch (e) {
+    if (e instanceof AuthError) return unauthorized();
+    throw e;
+  }
+
+  const parsedId = z.string().min(1).max(64).safeParse(oltId);
+  if (!parsedId.success) return { ok: false, error: "Datos inválidos" };
+
+  try {
+    const onus = await listOnus(parsedId.data);
     await Promise.all(
       onus.map((o) =>
         prisma.onu.upsert({
-          where: { oltId_serialNumber: { oltId, serialNumber: o.serialNumber } },
+          where: { oltId_serialNumber: { oltId: parsedId.data, serialNumber: o.serialNumber } },
           create: {
-            oltId,
+            oltId: parsedId.data,
             serialNumber: o.serialNumber,
             ponPort: o.ponPort,
             onuIndex: o.onuIndex,
@@ -51,14 +71,14 @@ export async function refreshOnuList(oltId: string): Promise<ActionResult<{ coun
       ),
     );
     await prisma.listRefresh.upsert({
-      where: { oltId },
-      create: { oltId, onuCount: onus.length },
+      where: { oltId: parsedId.data },
+      create: { oltId: parsedId.data, onuCount: onus.length },
       update: { onuCount: onus.length, refreshedAt: new Date() },
     });
-    revalidatePath(`/olts/${oltId}/onus`);
+    revalidatePath(`/olts/${parsedId.data}/onus`);
     return { ok: true, data: { count: onus.length } };
   } catch (e) {
-    return { ok: false, error: (e as Error).message };
+    return logAndGeneric("refreshOnuList", e, "No se pudo actualizar la lista de ONUs");
   }
 }
 
@@ -69,13 +89,20 @@ const RebootInput = z.object({
 });
 
 export async function rebootOnu(input: z.infer<typeof RebootInput>): Promise<ActionResult> {
+  try {
+    await requireAdmin();
+  } catch (e) {
+    if (e instanceof AuthError) return unauthorized();
+    throw e;
+  }
+
   const p = RebootInput.safeParse(input);
-  if (!p.success) return { ok: false, error: p.error.message };
+  if (!p.success) return { ok: false, error: "Datos inválidos" };
   try {
     await rebootOnuCmd(p.data.oltId, p.data.ponPort, p.data.onuIndex);
     return { ok: true, data: undefined };
   } catch (e) {
-    return { ok: false, error: (e as Error).message };
+    return logAndGeneric("rebootOnu", e, "No se pudo reiniciar la ONU");
   }
 }
 
@@ -85,13 +112,20 @@ const AuthorizeInput = RebootInput.extend({
 });
 
 export async function authorizeOnu(input: z.infer<typeof AuthorizeInput>): Promise<ActionResult> {
+  try {
+    await requireAdmin();
+  } catch (e) {
+    if (e instanceof AuthError) return unauthorized();
+    throw e;
+  }
+
   const p = AuthorizeInput.safeParse(input);
-  if (!p.success) return { ok: false, error: p.error.message };
+  if (!p.success) return { ok: false, error: "Datos inválidos" };
   try {
     await authorizeOnuCmd(p.data.oltId, p.data.ponPort, p.data.onuIndex, p.data.serialNumber, p.data.profile);
     revalidatePath(`/olts/${p.data.oltId}/onus/unauth`);
     return { ok: true, data: undefined };
   } catch (e) {
-    return { ok: false, error: (e as Error).message };
+    return logAndGeneric("authorizeOnu", e, "No se pudo autorizar la ONU");
   }
 }

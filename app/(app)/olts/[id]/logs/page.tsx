@@ -4,14 +4,15 @@ import { getAllSyslog } from "@/lib/vsol";
 import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
 import type { SyslogEntry } from "@/lib/vsol/types";
+import { requireOltAdminPage } from "../../_require-admin";
 
 const EVENT_COLOR: Record<string, string> = {
   "ONU Register": "text-primary",
   "ONU Finish": "text-primary",
   "ONU AUTH Success": "text-primary",
   "ONU Deregister": "text-destructive",
-  "User Login": "text-yellow-500",
-  "User Logout": "text-yellow-500",
+  "User Login": "text-warning-foreground",
+  "User Logout": "text-warning-foreground",
 };
 
 function OnuLink({ entry, onuMap, oltId }: { entry: SyslogEntry; onuMap: Map<string, string>; oltId: string }) {
@@ -29,6 +30,7 @@ function OnuLink({ entry, onuMap, oltId }: { entry: SyslogEntry; onuMap: Map<str
 }
 
 export default async function LogsPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireOltAdminPage();
   const { id } = await params;
   const olt = await prisma.olt.findUnique({ where: { id } });
   if (!olt) notFound();
@@ -36,7 +38,10 @@ export default async function LogsPage({ params }: { params: Promise<{ id: strin
   let entries: SyslogEntry[] = [];
   let error: string | null = null;
   try { entries = await getAllSyslog(id); }
-  catch (e) { error = (e as Error).message; }
+  catch (e) {
+    console.error("LogsPage getAllSyslog", e instanceof Error ? e.message : e);
+    error = "No se pudieron cargar los registros";
+  }
 
   const onus = await prisma.onu.findMany({
     where: { oltId: id },
@@ -47,9 +52,9 @@ export default async function LogsPage({ params }: { params: Promise<{ id: strin
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-semibold">System Logs</h2>
+        <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Registros del sistema</h2>
         <p className="text-xs text-muted-foreground mt-0.5">
-          {error ? "Error loading logs" : `${entries.length} entries`}
+          {error ? "Error al cargar registros" : `${entries.length} entradas`}
         </p>
       </div>
 
@@ -62,23 +67,23 @@ export default async function LogsPage({ params }: { params: Promise<{ id: strin
         <div className="rounded-lg border border-border overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b border-border bg-muted/40">
-                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground uppercase tracking-wider">Time</th>
-                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground uppercase tracking-wider">Level</th>
-                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground uppercase tracking-wider">Event</th>
-                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground uppercase tracking-wider">ONU</th>
-                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground uppercase tracking-wider">PON</th>
-                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground uppercase tracking-wider">Reason / Detail</th>
+              <tr className="border-b border-border bg-muted">
+                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">Hora</th>
+                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">Nivel</th>
+                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">Evento</th>
+                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">ONU</th>
+                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">PON</th>
+                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">Motivo / detalle</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {entries.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">No log entries.</td>
+                  <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">Sin registros.</td>
                 </tr>
               )}
               {entries.map((e, i) => (
-                <tr key={i} className="hover:bg-muted/30 transition-colors">
+                <tr key={i} className="hover:bg-accent/60 transition-colors">
                   <td className="px-3 py-2 font-mono whitespace-nowrap text-muted-foreground">
                     {e.timestamp.toLocaleString("es-CO", { dateStyle: "short", timeStyle: "medium" })}
                   </td>

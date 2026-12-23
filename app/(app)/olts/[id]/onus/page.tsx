@@ -4,20 +4,23 @@ import { prisma } from "@/lib/prisma";
 import { RefreshButton } from "./_refresh-button";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
+import { StrandDot } from "@/components/strand";
+import { ponStrand } from "@/lib/fiber";
+import { requireOltAdminPage } from "../../_require-admin";
 
 function StatusDot({ status }: { status: string }) {
   const online = status === "online";
   return (
     <span className="inline-flex items-center gap-1.5">
-      <span className={`inline-block size-1.5 rounded-full ${online ? "bg-primary" : "bg-destructive"}`} />
-      <span className={`text-xs font-medium ${online ? "text-primary" : "text-destructive"}`}>{status}</span>
+      <span className={`inline-block size-1.5 rounded-full ${online ? "bg-success" : "bg-destructive"}`} />
+      <span className={`text-xs font-medium ${online ? "text-success-foreground" : "text-destructive-foreground"}`}>{online ? "en línea" : status === "offline" ? "fuera de línea" : status}</span>
     </span>
   );
 }
 
 function Dbm({ val }: { val: number | null }) {
   if (val == null) return <span className="text-muted-foreground">—</span>;
-  const color = val < -25 ? "text-destructive" : val < -22 ? "text-yellow-500" : "text-primary";
+  const color = val < -25 ? "text-destructive-foreground" : val < -22 ? "text-warning-foreground" : "text-success-foreground";
   return <span className={`font-mono text-xs ${color}`}>{val.toFixed(1)}</span>;
 }
 
@@ -33,6 +36,7 @@ export default async function OnusPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ q?: string }>;
 }) {
+  await requireOltAdminPage();
   const [{ id }, { q }] = await Promise.all([params, searchParams]);
   const olt = await prisma.olt.findUnique({ where: { id } });
   if (!olt) notFound();
@@ -57,13 +61,13 @@ export default async function OnusPage({
     <div className="space-y-5">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-semibold">ONUs</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">{onus.length} devices</p>
+          <h2 className="text-[15px] font-semibold tracking-[-0.01em]">ONUs</h2>
+          <p className="text-xs text-muted-foreground mt-0.5">{onus.length} equipos</p>
         </div>
         <div className="flex items-center gap-3">
           {refresh && (
             <span className="text-xs text-muted-foreground hidden sm:block">
-              Updated {refresh.refreshedAt.toLocaleString()}
+              Actualizado {refresh.refreshedAt.toLocaleString("es-VE")}
             </span>
           )}
           <RefreshButton oltId={id} />
@@ -74,25 +78,25 @@ export default async function OnusPage({
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
         <Input
           name="q"
-          placeholder="Search by serial or name..."
+          placeholder="Buscar por serial o nombre..."
           defaultValue={q ?? ""}
-          className="pl-8 h-8 text-sm"
+          className="pl-8"
         />
       </form>
 
-      <div className="rounded-lg border border-border overflow-x-auto">
-        <table className="w-full text-sm">
+      <div className="overflow-x-auto rounded-lg border bg-card">
+        <table className="w-full text-[13px] tabular-nums">
           <thead>
-            <tr className="border-b border-border bg-muted/40">
-              <th className="px-3 py-2.5 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">PON</th>
-              <th className="px-3 py-2.5 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Name</th>
-              <th className="px-3 py-2.5 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Status</th>
-              <th className="px-3 py-2.5 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Dist</th>
-              <th className="px-3 py-2.5 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">RX (dBm)</th>
-              <th className="px-3 py-2.5 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">TX (dBm)</th>
-              <th className="px-3 py-2.5 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Bias (mA)</th>
-              <th className="px-3 py-2.5 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Temp (°C)</th>
-              <th className="px-3 py-2.5 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">V</th>
+            <tr className="border-b border-border bg-muted">
+              <th className="px-3 py-2.5 text-left text-xs font-medium text-muted-foreground">PON</th>
+              <th className="px-3 py-2.5 text-left text-xs font-medium text-muted-foreground">Nombre</th>
+              <th className="px-3 py-2.5 text-left text-xs font-medium text-muted-foreground">Estado</th>
+              <th className="px-3 py-2.5 text-left text-xs font-medium text-muted-foreground">Dist.</th>
+              <th className="px-3 py-2.5 text-left text-xs font-medium text-muted-foreground">RX (dBm)</th>
+              <th className="px-3 py-2.5 text-left text-xs font-medium text-muted-foreground">TX (dBm)</th>
+              <th className="px-3 py-2.5 text-left text-xs font-medium text-muted-foreground">Bias (mA)</th>
+              <th className="px-3 py-2.5 text-left text-xs font-medium text-muted-foreground">Temp (°C)</th>
+              <th className="px-3 py-2.5 text-left text-xs font-medium text-muted-foreground">V</th>
               <th className="px-3 py-2.5" />
             </tr>
           </thead>
@@ -100,13 +104,13 @@ export default async function OnusPage({
             {onus.length === 0 && (
               <tr>
                 <td colSpan={10} className="px-4 py-8 text-center text-sm text-muted-foreground">
-                  {q ? `No ONUs matching "${q}"` : "No ONUs found. Hit Refresh."}
+                  {q ? `Ninguna ONU coincide con "${q}"` : "No hay ONUs. Pulsa Actualizar."}
                 </td>
               </tr>
             )}
             {onus.map((o) => (
-              <tr key={o.id} className="hover:bg-muted/30 transition-colors duration-100">
-                <td className="px-3 py-2.5 font-mono text-xs whitespace-nowrap">{o.ponPort}:{o.onuIndex}</td>
+              <tr key={o.id} className="hover:bg-accent/60 transition-colors duration-100">
+                <td className="px-3 py-2.5 font-mono text-xs whitespace-nowrap"><span className="inline-flex items-center gap-2"><StrandDot strand={ponStrand(o.ponPort)} />{o.ponPort}:{o.onuIndex}</span></td>
                 <td className="px-3 py-2.5 text-xs max-w-[180px] truncate" title={o.name ?? undefined}>
                   {o.name ?? <span className="text-muted-foreground font-mono">{o.serialNumber}</span>}
                 </td>
@@ -120,9 +124,9 @@ export default async function OnusPage({
                 <td className="px-3 py-2.5 text-right">
                   <Link
                     href={`/olts/${id}/onus/${o.id}`}
-                    className="text-xs text-primary hover:text-primary/80 transition-colors underline underline-offset-4"
+                    className="text-xs font-medium text-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-foreground"
                   >
-                    Details
+                    Detalles
                   </Link>
                 </td>
               </tr>

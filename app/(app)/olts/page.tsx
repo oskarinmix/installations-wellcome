@@ -1,65 +1,71 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Plus, Server, Pencil } from "lucide-react";
+import { PageHeader, EmptyState } from "@/components/app-ui";
+import { Plus, Server, Pencil, ChevronRight } from "lucide-react";
 import { DeleteOltButton } from "./_delete-button";
+import { requireOltAdminPage } from "./_require-admin";
 
 export default async function OltsPage() {
+  await requireOltAdminPage();
   const olts = await prisma.olt.findMany({ orderBy: { createdAt: "asc" } });
   return (
-    <div className="p-8 max-w-4xl space-y-5">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-semibold">OLTs</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">{olts.length} device{olts.length !== 1 ? "s" : ""} configured</p>
-        </div>
-        <Link href="/olts/new">
-          <Button size="sm" className="gap-1.5">
-            <Plus className="size-3.5" />
-            Add OLT
+    <div className="max-w-4xl space-y-5">
+      <PageHeader
+        title="OLTs"
+        description={`${olts.length} equipo${olts.length !== 1 ? "s" : ""} configurado${olts.length !== 1 ? "s" : ""}`}
+        actions={
+          <Button asChild>
+            <Link href="/olts/new">
+              <Plus /> Agregar OLT
+            </Link>
           </Button>
-        </Link>
-      </div>
+        }
+      />
 
-      {olts.length === 0 && (
-        <div className="flex flex-col items-center gap-2 py-12 text-center">
-          <Server className="size-8 text-muted-foreground/40" />
-          <p className="text-sm text-muted-foreground">No OLTs configured yet.</p>
-          <Link href="/olts/new" className="text-sm text-primary underline underline-offset-4 hover:text-primary/80 transition-colors">
-            Add your first OLT →
-          </Link>
+      {olts.length === 0 ? (
+        <div className="rounded-lg border bg-card">
+          <EmptyState
+            icon={<Server />}
+            title="Aún no hay OLTs configuradas"
+            description="Agrega una OLT con su host y credenciales SSH para ver sus ONUs y registros."
+            action={
+              <Button asChild variant="outline">
+                <Link href="/olts/new">
+                  <Plus /> Agregar la primera OLT
+                </Link>
+              </Button>
+            }
+          />
         </div>
-      )}
-
-      <div className="grid gap-3">
-        {olts.map((o) => (
-          <Card key={o.id} className="p-4 flex items-center gap-4 border-border hover:bg-muted/20 transition-colors">
-            <div className="size-9 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
-              <Server className="size-4 text-primary" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="font-medium text-sm">{o.name}</div>
-              <div className="font-mono text-xs text-muted-foreground mt-0.5 truncate">
-                {o.username}@{o.host}:{o.port}
+      ) : (
+        <ul className="divide-y overflow-hidden rounded-lg border bg-card">
+          {olts.map((o) => (
+            <li key={o.id} className="group relative flex items-center gap-3 px-4 py-3 transition-colors hover:bg-accent/60">
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-md border bg-muted">
+                <Server className="size-4 text-muted-foreground" />
               </div>
-            </div>
-            <div className="flex items-center gap-1 shrink-0">
-              <Link href={`/olts/${o.id}`}>
-                <Button variant="ghost" size="sm" className="text-xs text-primary">
-                  Open
+              <div className="min-w-0 flex-1">
+                <Link href={`/olts/${o.id}`} className="text-[13px] font-medium after:absolute after:inset-0 after:content-['']">
+                  {o.name}
+                </Link>
+                <div className="mt-0.5 truncate font-mono text-xs text-muted-foreground">
+                  {o.username}@{o.host}:{o.port}
+                </div>
+              </div>
+              <div className="relative z-10 flex shrink-0 items-center gap-0.5">
+                <Button asChild variant="ghost" size="icon-sm" aria-label={`Editar ${o.name}`} title="Editar">
+                  <Link href={`/olts/${o.id}/edit`}>
+                    <Pencil className="size-3.5" />
+                  </Link>
                 </Button>
-              </Link>
-              <Link href={`/olts/${o.id}/edit`}>
-                <Button variant="ghost" size="icon" className="size-7 text-muted-foreground hover:text-foreground">
-                  <Pencil className="size-3.5" />
-                </Button>
-              </Link>
-              <DeleteOltButton id={o.id} name={o.name} />
-            </div>
-          </Card>
-        ))}
-      </div>
+                <DeleteOltButton id={o.id} name={o.name} />
+              </div>
+              <ChevronRight className="size-4 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -32,7 +31,10 @@ import {
 } from "@/lib/actions";
 import { getAvailableWeeks, getLastCompleteWeek, type WeekRange } from "@/lib/week-utils";
 import { Combobox } from "@/components/ui/combobox";
-import { Search, Wrench, X, Plus, Pencil, Trash2, Download, FileSpreadsheet, FileText, ChevronDown, Loader2 } from "lucide-react";
+import { Search, Wrench, X, Plus, Pencil, Trash2, Download, FileSpreadsheet, FileText, ChevronDown, Loader2, ArrowUp, ArrowDown, ArrowUpDown } from "lucide-react";
+import { PageHeader, StatGrid, Stat, Field, NativeSelect, Skeleton, EmptyState } from "@/components/app-ui";
+import { StrandDot, StrandLabel } from "@/components/strand";
+import { money, amount, count } from "@/lib/format";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -418,109 +420,85 @@ export default function InstallationsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between flex-wrap gap-2">
-        <h1 className="text-3xl font-bold flex items-center gap-3">
-          <span>🔧</span> Instalaciones
-        </h1>
-        <div className="flex items-center gap-2">
-          {role === "admin" && (
-            <>
-              <Button
-                variant="outline"
-                className="gap-1.5"
-                onClick={handleDownloadSummary}
-                disabled={!selectedWeek || summaryLoading}
-              >
-                {summaryLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}
-                {summaryLoading ? "Generando..." : "Resumen Semanal"}
-              </Button>
-              {filters.startDate && filters.endDate && (
-                <Button
-                  variant="outline"
-                  className="gap-1.5"
-                  onClick={handleDownloadCustomSummary}
-                  disabled={customSummaryLoading}
-                >
-                  {customSummaryLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}
-                  {customSummaryLoading ? "Generando..." : "Resumen Personalizado"}
+    <div className="space-y-5">
+      <PageHeader
+        title="Instalaciones"
+        description={loading ? "Cargando registros..." : `${count(sorted.length)} registro${sorted.length !== 1 ? "s" : ""} con los filtros actuales`}
+        actions={
+          <>
+            {role === "admin" && (
+              <>
+                <Button variant="outline" onClick={handleDownloadSummary} disabled={!selectedWeek || summaryLoading}>
+                  {summaryLoading ? <Loader2 className="animate-spin" /> : <FileText />}
+                  {summaryLoading ? "Generando..." : "Resumen semanal"}
                 </Button>
-              )}
-            </>
-          )}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="gap-1" disabled={sorted.length === 0}>
-                <Download className="h-4 w-4" /> Exportar <ChevronDown className="h-3 w-3 ml-0.5" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={handleExportExcel} className="gap-2">
-                <FileSpreadsheet className="h-4 w-4" /> Excel (.xlsx)
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={handleExportPdf} className="gap-2">
-                <FileText className="h-4 w-4" /> PDF
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <Button className="gap-1" onClick={handleOpenDialog}>
-            <Plus className="h-4 w-4" /> Nueva
-          </Button>
-        </div>
-      </div>
+                {filters.startDate && filters.endDate && (
+                  <Button variant="outline" onClick={handleDownloadCustomSummary} disabled={customSummaryLoading}>
+                    {customSummaryLoading ? <Loader2 className="animate-spin" /> : <FileText />}
+                    {customSummaryLoading ? "Generando..." : "Resumen personalizado"}
+                  </Button>
+                )}
+              </>
+            )}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" disabled={sorted.length === 0}>
+                  <Download /> Exportar <ChevronDown className="size-3 opacity-60" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={handleExportExcel} className="gap-2">
+                  <FileSpreadsheet className="size-4" /> Excel (.xlsx)
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={handleExportPdf} className="gap-2">
+                  <FileText className="size-4" /> PDF
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <Button onClick={handleOpenDialog}>
+              <Plus /> Nueva instalación
+            </Button>
+          </>
+        }
+      />
 
-      {/* Summary Cards */}
+      {/* Summary */}
       {role === "admin" && !loading && data.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <div className="rounded-lg border bg-blue-50 dark:bg-blue-950/20 p-3 text-center">
-            <p className="text-[10px] text-muted-foreground">Totales</p>
-            <p className="text-2xl font-bold">{summary.total}</p>
-          </div>
-          <div className="rounded-lg border bg-green-50 dark:bg-green-950/20 p-3 text-center">
-            <p className="text-[10px] text-muted-foreground">Gratis</p>
-            <p className="text-2xl font-bold text-green-700 dark:text-green-400">{summary.free}</p>
-          </div>
-          <div className="rounded-lg border bg-purple-50 dark:bg-purple-950/20 p-3 text-center">
-            <p className="text-[10px] text-muted-foreground">Pagadas</p>
-            <p className="text-2xl font-bold text-purple-700 dark:text-purple-400">{summary.paid}</p>
-          </div>
-          <div className="rounded-lg border p-3 text-center">
-            <p className="text-[10px] text-muted-foreground">Ingresos</p>
-            <p className="text-sm font-bold">${summary.revenueUSD.toFixed(2)} <span className="text-[10px] text-muted-foreground">USD</span></p>
-            <p className="text-sm font-bold">${summary.revenueBCV.toFixed(2)} <span className="text-[10px] text-muted-foreground">BCV</span></p>
-          </div>
-          <div className="rounded-lg border bg-amber-50 dark:bg-amber-950/20 p-3 text-center">
-            <p className="text-[10px] text-muted-foreground">Com. Vendedor</p>
-            <p className="text-sm font-bold">${summary.commUSD.toFixed(2)} <span className="text-[10px] text-muted-foreground">USD</span></p>
-            <p className="text-sm font-bold">${summary.commBCV.toFixed(2)} <span className="text-[10px] text-muted-foreground">BCV</span></p>
-          </div>
-          <div className="rounded-lg border bg-orange-50 dark:bg-orange-950/20 p-3 text-center">
-            <p className="text-[10px] text-muted-foreground">Com. Instalador</p>
-            <p className="text-sm font-bold">${summary.instCommUSD.toFixed(2)} <span className="text-[10px] text-muted-foreground">USD</span></p>
-            <p className="text-sm font-bold">${summary.instCommBCV.toFixed(2)} <span className="text-[10px] text-muted-foreground">BCV</span></p>
-          </div>
-        </div>
+        <StatGrid className="lg:grid-cols-6">
+          <Stat label="Totales" value={count(summary.total)} />
+          <Stat label={<><StrandDot strand={12} /> Gratis</>} value={count(summary.free)} />
+          <Stat label={<><StrandDot strand={2} /> Pagadas</>} value={count(summary.paid)} />
+          <Stat label="Ingresos" value={money(summary.revenueUSD)} sub={`${money(summary.revenueBCV)} BCV`} />
+          <Stat label="Com. vendedor" value={money(summary.commUSD)} sub={`${money(summary.commBCV)} BCV`} />
+          <Stat label="Com. instalador" value={money(summary.instCommUSD)} sub={`${money(summary.instCommBCV)} BCV`} />
+        </StatGrid>
       )}
 
       {/* Search + Filters */}
-      <div className="space-y-4">
-        <div className="flex flex-wrap gap-3 items-end">
-          <div className="w-full sm:flex-1 sm:max-w-md space-y-1">
-            <Label className="text-xs flex items-center gap-1">
-              <Search className="h-3 w-3" /> Buscar
-            </Label>
-            <Input
-              placeholder="Buscar por cliente, vendedor, zona, plan, referencia..."
-              value={filters.search}
-              onChange={(e) => onChange("search", e.target.value)}
-            />
-          </div>
+      <div className="rounded-lg border bg-card">
+        <div className="relative border-b">
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+          <input
+            aria-label="Buscar instalaciones"
+            placeholder="Buscar por cliente, vendedor, zona, plan, referencia..."
+            value={filters.search}
+            onChange={(e) => onChange("search", e.target.value)}
+            className="h-10 w-full rounded-t-lg bg-transparent pr-11 pl-9 text-[13px] sm:pr-36 outline-none placeholder:text-muted-foreground focus-visible:bg-accent/40"
+          />
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => { setFilters({ ...emptyFilters, zones: [] }); setSelectedWeek(""); }}
+            className="absolute top-1/2 right-1.5 -translate-y-1/2"
+            aria-label="Limpiar filtros"
+          >
+            <X /> <span className="hidden sm:inline">Limpiar filtros</span>
+          </Button>
         </div>
-        <div className="flex flex-wrap gap-4 items-end">
-          <div className="space-y-1">
-            <Label className="text-xs">📅 Semana</Label>
-            <select
-              className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+        <div className="flex flex-wrap items-end gap-x-3 gap-y-3 px-3 py-3">
+          <Field label="Semana">
+            <NativeSelect
+              className="w-full sm:w-[180px]"
               value={selectedWeek}
               onChange={(e) => {
                 setSelectedWeek(e.target.value);
@@ -535,181 +513,180 @@ export default function InstallationsPage() {
                   {week.label}
                 </option>
               ))}
-            </select>
-          </div>
-          <div className="space-y-1">
-            <Label className="text-xs">📅 Fecha Inicio</Label>
+            </NativeSelect>
+          </Field>
+          <Field label="Desde">
             <Input
               type="date"
               value={filters.startDate}
               onChange={(e) => { onChange("startDate", e.target.value); setSelectedWeek(""); }}
-              className="w-full sm:w-[160px]"
+              className="w-full sm:w-[136px]"
               disabled={!!selectedWeek}
             />
-          </div>
-          <div className="space-y-1">
-            <Label className="text-xs">📅 Fecha Fin</Label>
+          </Field>
+          <Field label="Hasta">
             <Input
               type="date"
               value={filters.endDate}
               onChange={(e) => { onChange("endDate", e.target.value); setSelectedWeek(""); }}
-              className="w-full sm:w-[160px]"
+              className="w-full sm:w-[136px]"
               disabled={!!selectedWeek}
             />
-          </div>
-          <div className="space-y-1">
-            <Label className="text-xs">👤 Vendedor</Label>
+          </Field>
+          <Field label="Vendedor">
             <Select value={filters.seller || "all"} onValueChange={(v) => onChange("seller", v === "all" ? "" : v)}>
-              <SelectTrigger className="w-full sm:w-[180px]"><SelectValue placeholder="Todos" /></SelectTrigger>
+              <SelectTrigger className="w-full sm:w-[168px]"><SelectValue placeholder="Todos" /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todos los Vendedores</SelectItem>
-                {filterOptions.sellers.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                <SelectItem value="all">Todos</SelectItem>
+                {filterOptions.sellers.map((s) => (
+                  <SelectItem key={s} value={s}>
+                    <StrandDot name={s} universe={filterOptions.sellers} />
+                    {s}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
-          </div>
-          <div className="space-y-1">
-            <Label className="text-xs">📍 Zona</Label>
+          </Field>
+          <Field label="Zona">
             <MultiSelect
               options={filterOptions.zones}
               value={filters.zones}
               onValueChange={(v) => setFilters((f) => ({ ...f, zones: v }))}
             />
-          </div>
-          <div className="space-y-1">
-            <Label className="text-xs">💱 Moneda</Label>
+          </Field>
+          <Field label="Moneda">
             <Select value={filters.currency || "all"} onValueChange={(v) => onChange("currency", v === "all" ? "" : v)}>
-              <SelectTrigger className="w-full sm:w-[130px]"><SelectValue placeholder="Todas" /></SelectTrigger>
+              <SelectTrigger className="w-full sm:w-[100px]"><SelectValue placeholder="Todas" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todas</SelectItem>
                 <SelectItem value="USD">USD</SelectItem>
                 <SelectItem value="BCV">BCV</SelectItem>
               </SelectContent>
             </Select>
-          </div>
-          <div className="space-y-1">
-            <Label className="text-xs">⚡ Tipo</Label>
+          </Field>
+          <Field label="Instalación">
             <Select value={filters.installationType || "all"} onValueChange={(v) => onChange("installationType", v === "all" ? "" : v)}>
-              <SelectTrigger className="w-full sm:w-[130px]"><SelectValue placeholder="Todos" /></SelectTrigger>
+              <SelectTrigger className="w-full sm:w-[108px]"><SelectValue placeholder="Todas" /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todos</SelectItem>
-                <SelectItem value="FREE">🆓 GRATIS</SelectItem>
-                <SelectItem value="PAID">💳 PAGADA</SelectItem>
+                <SelectItem value="all">Todas</SelectItem>
+                <SelectItem value="FREE">Gratis</SelectItem>
+                <SelectItem value="PAID">Pagada</SelectItem>
               </SelectContent>
             </Select>
-          </div>
-          <Button variant="outline" size="sm" onClick={() => { setFilters({ ...emptyFilters, zones: [] }); setSelectedWeek(""); }} className="gap-1">
-            <X className="h-3.5 w-3.5" /> Limpiar
-          </Button>
+          </Field>
         </div>
       </div>
 
       {/* Table */}
-      <Card className="shadow-sm">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Wrench className="h-5 w-5" />
-            {loading ? "Cargando..." : `${sorted.length} registro${sorted.length !== 1 ? "s" : ""}`}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {!loading && sorted.length === 0 ? (
-            <div className="flex flex-col items-center py-12 text-muted-foreground">
-              <span className="text-4xl mb-3">📭</span>
-              <p className="text-sm">No se encontraron instalaciones.</p>
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <SortableHead label="📅 Fecha" sortKey="transactionDate" currentKey={sortKey} dir={sortDir} onSort={handleSort} />
-                    <SortableHead label="👤 Cliente" sortKey="customerName" currentKey={sortKey} dir={sortDir} onSort={handleSort} />
-                    <SortableHead label="🤝 Vendedor" sortKey="sellerName" currentKey={sortKey} dir={sortDir} onSort={handleSort} />
-                    <SortableHead label="📍 Zona" sortKey="zone" currentKey={sortKey} dir={sortDir} onSort={handleSort} />
-                    <SortableHead label="📋 Plan" sortKey="plan" currentKey={sortKey} dir={sortDir} onSort={handleSort} />
-                    <SortableHead label="⚡ Tipo" sortKey="installationType" currentKey={sortKey} dir={sortDir} onSort={handleSort} />
-                    <SortableHead label="💳 Pago" sortKey="paymentMethod" currentKey={sortKey} dir={sortDir} onSort={handleSort} />
-                    <SortableHead label="💱 Moneda" sortKey="currency" currentKey={sortKey} dir={sortDir} onSort={handleSort} />
-                    <SortableHead label="💰 Monto" sortKey="subscriptionAmount" currentKey={sortKey} dir={sortDir} onSort={handleSort} className="text-right" />
-                    <TableHead className="text-right">🔧 Cobro Inst.</TableHead>
-                    <TableHead>🤝 Com. Vendedor</TableHead>
-                    <TableHead>🔧 Com. Instalador</TableHead>
-                    <TableHead>🔗 Referencia</TableHead>
-                    {role === "admin" && <TableHead className="w-20 text-center">Acciones</TableHead>}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {sorted.map((row) => (
-                    <TableRow key={row.id} className="hover:bg-muted/30 transition-colors">
-                      <TableCell className="whitespace-nowrap">
-                        {new Date(row.transactionDate).toLocaleDateString("es", {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                        })}
-                      </TableCell>
-                      <TableCell>{row.customerName}</TableCell>
-                      <TableCell>
-                        <Link href={`/sellers/${row.sellerId}`} className="text-primary underline-offset-4 hover:underline">
-                          {row.sellerName}
-                        </Link>
-                      </TableCell>
-                      <TableCell>{row.zone}</TableCell>
-                      <TableCell>{row.plan}</TableCell>
-                      <TableCell>
-                        <Badge variant={row.installationType === "FREE" ? "secondary" : "default"}>
-                          {row.installationType === "FREE" ? "🆓 GRATIS" : "💳 PAGADA"}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>{row.paymentMethod || "—"}</TableCell>
-                      <TableCell>{row.currency}</TableCell>
-                      <TableCell className="text-right font-mono">${(row.expectedPrice ?? row.subscriptionAmount).toFixed(2)}</TableCell>
-                      <TableCell className="text-right font-mono">{row.installationFee != null ? `$${row.installationFee.toFixed(2)}` : "—"}</TableCell>
-                      <TableCell className="font-mono">${row.sellerCommission.toFixed(2)}</TableCell>
-                      <TableCell className="font-mono">${row.installerCommission.toFixed(2)}</TableCell>
-                      <TableCell className="text-xs text-muted-foreground">{row.referenceCode || "—"}</TableCell>
-                      {role === "admin" && (
-                        <TableCell className="text-center">
-                          <div className="flex items-center justify-center gap-1">
-                            <button
-                              title="Editar instalación"
-                              className="inline-flex items-center justify-center rounded-md p-1.5 transition-colors hover:bg-muted text-muted-foreground hover:text-foreground"
-                              onClick={() => handleOpenEdit(row)}
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </button>
-                            <button
-                              title="Eliminar instalación"
-                              className="inline-flex items-center justify-center rounded-md p-1.5 transition-colors hover:bg-red-100 dark:hover:bg-red-950 text-muted-foreground hover:text-red-600 dark:hover:text-red-400"
-                              onClick={() => setDeleteTarget(row)}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
-                          </div>
-                        </TableCell>
-                      )}
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+      <div className="overflow-hidden rounded-lg border bg-card">
+        {loading ? (
+          <div className="space-y-2 p-4" aria-busy="true">
+            {Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-7 w-full" />)}
+          </div>
+        ) : sorted.length === 0 ? (
+          <EmptyState
+            icon={<Wrench />}
+            title="No se encontraron instalaciones"
+            description="Prueba otra semana, cambia la búsqueda o limpia los filtros."
+          />
+        ) : (
+          <Table>
+            <TableHeader className="bg-muted">
+              <TableRow>
+                <SortableHead label="Fecha" sortKey="transactionDate" currentKey={sortKey} dir={sortDir} onSort={handleSort} />
+                <SortableHead label="Cliente" sortKey="customerName" currentKey={sortKey} dir={sortDir} onSort={handleSort} />
+                <SortableHead label="Vendedor" sortKey="sellerName" currentKey={sortKey} dir={sortDir} onSort={handleSort} />
+                <SortableHead label="Zona" sortKey="zone" currentKey={sortKey} dir={sortDir} onSort={handleSort} />
+                <SortableHead label="Plan" sortKey="plan" currentKey={sortKey} dir={sortDir} onSort={handleSort} />
+                <SortableHead label="Tipo" sortKey="installationType" currentKey={sortKey} dir={sortDir} onSort={handleSort} />
+                <SortableHead label="Monto" sortKey="subscriptionAmount" currentKey={sortKey} dir={sortDir} onSort={handleSort} className="text-right" />
+                <TableHead className="text-right">Cobro inst.</TableHead>
+                <TableHead className="text-right">Com. vendedor</TableHead>
+                <TableHead className="text-right">Com. instalador</TableHead>
+                <SortableHead label="Pago" sortKey="paymentMethod" currentKey={sortKey} dir={sortDir} onSort={handleSort} />
+                <TableHead>Referencia</TableHead>
+                {role === "admin" && <TableHead className="w-20 text-right"><span className="sr-only">Acciones</span></TableHead>}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {sorted.map((row) => (
+                <TableRow key={row.id} className="group">
+                  <TableCell className="text-muted-foreground">
+                    {new Date(row.transactionDate).toLocaleDateString("es", {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    })}
+                  </TableCell>
+                  <TableCell className="max-w-[15rem] truncate font-medium" title={row.customerName}>{row.customerName}</TableCell>
+                  <TableCell>
+                    <Link href={`/sellers/${row.sellerId}`} className="inline-flex items-center gap-2 whitespace-nowrap hover:underline">
+                      <StrandDot name={row.sellerName} universe={filterOptions.sellers} />
+                      {row.sellerName}
+                    </Link>
+                  </TableCell>
+                  <TableCell><StrandLabel name={row.zone} universe={filterOptions.zones} /></TableCell>
+                  <TableCell className="max-w-[13rem] truncate" title={row.plan}>{row.plan}</TableCell>
+                  <TableCell>
+                    <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                      <StrandDot strand={row.installationType === "FREE" ? 12 : 2} />
+                      {row.installationType === "FREE" ? "Gratis" : "Pagada"}
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-right font-medium whitespace-nowrap">
+                    {amount(row.expectedPrice ?? row.subscriptionAmount)}{" "}
+                    <span className="text-2xs font-normal text-muted-foreground">{row.currency}</span>
+                  </TableCell>
+                  <TableCell className="text-right">{row.installationFee != null ? money(row.installationFee) : <span className="text-muted-foreground">—</span>}</TableCell>
+                  <TableCell className="text-right">{money(row.sellerCommission)}</TableCell>
+                  <TableCell className="text-right">{money(row.installerCommission)}</TableCell>
+                  <TableCell className="whitespace-nowrap text-muted-foreground">{row.paymentMethod || "—"}</TableCell>
+                  <TableCell className="font-mono text-xs text-muted-foreground">{row.referenceCode || "—"}</TableCell>
+                  {role === "admin" && (
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end gap-0.5 opacity-60 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={`Editar instalación de ${row.customerName}`}
+                          title="Editar instalación"
+                          onClick={() => handleOpenEdit(row)}
+                        >
+                          <Pencil />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={`Eliminar instalación de ${row.customerName}`}
+                          title="Eliminar instalación"
+                          className="hover:bg-destructive/12 hover:text-destructive-foreground"
+                          onClick={() => setDeleteTarget(row)}
+                        >
+                          <Trash2 />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  )}
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </div>
 
       {/* New Installation Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{editingId ? "Editar Instalación" : "Nueva Instalación"}</DialogTitle>
+            <DialogTitle>{editingId ? "Editar instalación" : "Nueva instalación"}</DialogTitle>
             <DialogDescription>{editingId ? "Actualizar el registro de instalación." : "Crear un nuevo registro de instalación."}</DialogDescription>
           </DialogHeader>
 
           {dialogLoading ? (
             <div className="flex items-center justify-center py-8 text-muted-foreground">Cargando...</div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-1">
+            <form onSubmit={handleSubmit} className="space-y-3.5">
+              <div className="space-y-1.5">
                 <Label>Fecha</Label>
                 <Input
                   type="date"
@@ -719,7 +696,7 @@ export default function InstallationsPage() {
                 />
               </div>
 
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <Label>Nombre del Cliente</Label>
                 <Input
                   placeholder="Nombre del cliente"
@@ -729,7 +706,7 @@ export default function InstallationsPage() {
                 />
               </div>
 
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <Label>Vendedor</Label>
                 <Combobox
                   options={sellers.map((s) => ({ value: String(s.id), label: s.sellerName }))}
@@ -741,7 +718,7 @@ export default function InstallationsPage() {
                 />
               </div>
 
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <Label>Zona</Label>
                 <Combobox
                   options={[
@@ -765,10 +742,10 @@ export default function InstallationsPage() {
                 )}
               </div>
 
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <Label>Plan</Label>
                 <Select value={form.planId} onValueChange={(v) => set("planId", v)} required>
-                  <SelectTrigger><SelectValue placeholder="Seleccionar plan" /></SelectTrigger>
+                  <SelectTrigger className="w-full"><SelectValue placeholder="Seleccionar plan" /></SelectTrigger>
                   <SelectContent>
                     {plans.map((p) => (
                       <SelectItem key={p.id} value={String(p.id)}>
@@ -784,19 +761,19 @@ export default function InstallationsPage() {
                 )}
               </div>
 
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <Label>Tipo</Label>
                 <Select value={form.installationType} onValueChange={(v) => set("installationType", v)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="FREE">FREE</SelectItem>
-                    <SelectItem value="PAID">PAID</SelectItem>
+                    <SelectItem value="FREE">Gratis</SelectItem>
+                    <SelectItem value="PAID">Pagada</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               {form.installationType === "PAID" && (
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <Label>Cobro de Instalación (opcional)</Label>
                   <Input
                     type="number"
@@ -809,10 +786,10 @@ export default function InstallationsPage() {
                 </div>
               )}
 
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <Label>Método de Pago</Label>
                 <Select value={form.paymentMethod} onValueChange={(v) => set("paymentMethod", v)} required>
-                  <SelectTrigger><SelectValue placeholder="Seleccionar método de pago" /></SelectTrigger>
+                  <SelectTrigger className="w-full"><SelectValue placeholder="Seleccionar método de pago" /></SelectTrigger>
                   <SelectContent>
                     {PAYMENT_METHODS.map((pm) => (
                       <SelectItem key={pm.value} value={pm.value}>
@@ -824,7 +801,7 @@ export default function InstallationsPage() {
                 </Select>
               </div>
 
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <Label>Código de Referencia (opcional)</Label>
                 <Input
                   placeholder="Código de referencia"
@@ -834,7 +811,7 @@ export default function InstallationsPage() {
               </div>
 
               <Button type="submit" disabled={submitting} className="w-full">
-                {submitting ? "Guardando..." : editingId ? "Guardar Cambios" : "Crear Instalación"}
+                {submitting ? "Guardando..." : editingId ? "Guardar cambios" : "Crear instalación"}
               </Button>
             </form>
           )}
@@ -845,7 +822,7 @@ export default function InstallationsPage() {
       <Dialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle>Eliminar Instalación</DialogTitle>
+            <DialogTitle>Eliminar instalación</DialogTitle>
             <DialogDescription>
               ¿Estás seguro de que deseas eliminar la instalación de <strong>{deleteTarget?.customerName}</strong>? Esta acción no se puede deshacer.
             </DialogDescription>
@@ -878,13 +855,20 @@ function SortableHead({
   className?: string;
 }) {
   const isActive = currentKey === sortKey;
-  const arrow = isActive ? (dir === "asc" ? " ↑" : " ↓") : "";
+  const Icon = isActive ? (dir === "asc" ? ArrowUp : ArrowDown) : ArrowUpDown;
   return (
     <TableHead
-      className={`cursor-pointer select-none hover:text-foreground ${className ?? ""}`}
-      onClick={() => onSort(sortKey)}
+      className={className}
+      aria-sort={isActive ? (dir === "asc" ? "ascending" : "descending") : "none"}
     >
-      {label}{arrow}
+      <button
+        type="button"
+        onClick={() => onSort(sortKey)}
+        className={`inline-flex cursor-pointer items-center gap-1 rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 ${isActive ? "text-foreground" : ""}`}
+      >
+        {label}
+        <Icon className={`size-3 ${isActive ? "opacity-90" : "opacity-35"}`} />
+      </button>
     </TableHead>
   );
 }

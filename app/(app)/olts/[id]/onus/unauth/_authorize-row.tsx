@@ -23,11 +23,11 @@ export function AuthorizeRow(props: { oltId: string; ponPort: string; serialNumb
             serialNumber: props.serialNumber,
             profile,
           });
-          if (r.ok) toast.success("Authorized");
+          if (r.ok) toast.success("ONU autorizada");
           else toast.error(r.error);
         })}
       >
-        {pending ? "..." : "Authorize"}
+        {pending ? "..." : "Autorizar"}
       </Button>
     </div>
   );

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "sonner";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Wellcomm - Sales & Commission System",
-  description: "Sales & Commission Reporting System",
+  title: "Wellcomm",
+  description: "Intranet de ventas, comisiones, caja y red de Wellcomm",
 };
 
 export default function RootLayout({
@@ -25,12 +25,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="es" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${inter.variable} ${geistMono.variable} font-sans text-sm antialiased`}
       >
         <ThemeProvider>{children}</ThemeProvider>
-        <Toaster richColors position="top-right" />
+        <Toaster position="bottom-right" toastOptions={{ className: "!bg-popover !text-popover-foreground !border-border !text-[13px]" }} />
       </body>
     </html>
   );
