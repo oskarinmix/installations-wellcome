@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { ComisionField, parseComision } from "@/components/caja/comision-field";
 import { createCajaOperacion } from "@/lib/actions/caja";
 import { Plus } from "lucide-react";
 
@@ -26,6 +27,7 @@ export function NuevaOperacionDialog({ isAdmin, onSuccess }: NuevaOperacionDialo
   const [type, setType] = useState<"DEPOSITO" | "RETIRO">("DEPOSITO");
   const [currency, setCurrency] = useState<"USD" | "BCV">("USD");
   const [amount, setAmount] = useState("");
+  const [commission, setCommission] = useState("");
   const [description, setDescription] = useState("");
   const [cedula, setCedula] = useState("");
 
@@ -37,11 +39,17 @@ export function NuevaOperacionDialog({ isAdmin, onSuccess }: NuevaOperacionDialo
       setError("Monto inválido");
       return;
     }
+    const fee = type === "DEPOSITO" ? parseComision(commission, parsed) : ({ ok: true, value: 0 } as const);
+    if (!fee.ok) {
+      setError(fee.error);
+      return;
+    }
     setLoading(true);
     const result = await createCajaOperacion({
       type,
       currency,
       amount: parsed,
+      commission: fee.value,
       description,
       cedula: cedula || undefined,
     });
@@ -52,6 +60,7 @@ export function NuevaOperacionDialog({ isAdmin, onSuccess }: NuevaOperacionDialo
     }
     setOpen(false);
     setAmount("");
+    setCommission("");
     setDescription("");
     setCedula("");
     setType("DEPOSITO");
@@ -134,6 +143,10 @@ export function NuevaOperacionDialog({ isAdmin, onSuccess }: NuevaOperacionDialo
               className="w-full h-8 rounded-md border border-input bg-card px-2.5 text-[13px] outline-none transition-[border-color,box-shadow] hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 dark:bg-white/[0.02]"
             />
           </div>
+
+          {type === "DEPOSITO" && (
+            <ComisionField id="amount-commission" value={commission} onChange={setCommission} amount={amount} currency={currency} />
+          )}
 
           <div className="space-y-1.5">
             <Label htmlFor="cedula">Cédula del cliente (opcional)</Label>

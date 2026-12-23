@@ -18,6 +18,14 @@ async function requireCajaUser(): Promise<AuthedUser | null> {
   }
 }
 
+/** Commission only applies to deposits. Returns null when invalid. */
+function normalizeCommission(data: { type: string; amount: number; commission?: number }): number | null {
+  if (data.type !== "DEPOSITO") return 0;
+  const c = data.commission ?? 0;
+  if (!Number.isFinite(c) || c < 0 || c >= data.amount) return null;
+  return Math.round(c * 100) / 100;
+}
+
 export async function getCajaBalance(): Promise<{ usd: number; bcv: number }> {
   const user = await requireCajaUser();
   if (!user) throw new AuthError("No autorizado");
@@ -26,7 +34,7 @@ export async function getCajaBalance(): Promise<{ usd: number; bcv: number }> {
     const groups = await prisma.cajaOperacion.groupBy({
       by: ["currency", "type"],
       where: { status: { not: "CANCELADO" } },
-      _sum: { amount: true },
+      _sum: { amount: true, commission: true },
     });
 
     let usd = 0;
@@ -34,7 +42,8 @@ export async function getCajaBalance(): Promise<{ usd: number; bcv: number }> {
 
     for (const g of groups) {
       const sign = g.type === "DEPOSITO" ? 1 : -1;
-      const amount = g._sum.amount ?? 0;
+      // Net cash: deposits count what was actually received (amount − commission).
+      const amount = (g._sum.amount ?? 0) - (g._sum.commission ?? 0);
       if (g.currency === "USD") usd += sign * amount;
       else bcv += sign * amount;
     }
@@ -52,6 +61,7 @@ export type CajaOperacionRow = {
   status: CajaOperationStatus;
   currency: Currency;
   amount: number;
+  commission: number;
   description: string;
   cedula: string | null;
   validado: boolean;
@@ -104,6 +114,7 @@ export async function getCajaOperaciones(filters: CajaFilters): Promise<CajaOper
       status: r.status,
       currency: r.currency,
       amount: r.amount,
+      commission: r.commission,
       description: r.description,
       cedula: r.cedula,
       validado: r.validado,
@@ -121,6 +132,7 @@ export type CreateCajaOperacionInput = {
   type: "DEPOSITO" | "RETIRO";
   currency: "USD" | "BCV";
   amount: number;
+  commission?: number;
   description: string;
   cedula?: string;
 };
@@ -135,6 +147,8 @@ export async function createCajaOperacion(
   }
   if (!data.description.trim()) return { success: false, error: "Descripción requerida" };
   if (data.amount <= 0) return { success: false, error: "Monto debe ser mayor a 0" };
+  const commission = normalizeCommission(data);
+  if (commission === null) return { success: false, error: "La comisión debe ser mayor o igual a 0 y menor que el monto" };
 
   try {
     await prisma.cajaOperacion.create({
@@ -142,6 +156,7 @@ export async function createCajaOperacion(
         type: data.type as CajaOperationType,
         currency: data.currency as Currency,
         amount: data.amount,
+        commission,
         description: data.description.trim(),
         cedula: data.cedula?.trim() || null,
         createdById: user.id,
@@ -159,6 +174,7 @@ export type UpdateCajaOperacionInput = {
   type: "DEPOSITO" | "RETIRO";
   currency: "USD" | "BCV";
   amount: number;
+  commission?: number;
   description: string;
   cedula?: string;
 };
@@ -172,6 +188,8 @@ export async function updateCajaOperacion(
   if (user.role !== "admin") return { success: false, error: "Solo el admin puede editar operaciones" };
   if (!data.description.trim()) return { success: false, error: "Descripción requerida" };
   if (data.amount <= 0) return { success: false, error: "Monto debe ser mayor a 0" };
+  const commission = normalizeCommission(data);
+  if (commission === null) return { success: false, error: "La comisión debe ser mayor o igual a 0 y menor que el monto" };
 
   try {
     const exists = await prisma.cajaOperacion.findUnique({ where: { id }, select: { id: true } });
@@ -183,6 +201,7 @@ export async function updateCajaOperacion(
         type: data.type as CajaOperationType,
         currency: data.currency as Currency,
         amount: data.amount,
+        commission,
         description: data.description.trim(),
         cedula: data.cedula?.trim() || null,
         updatedById: user.id,

@@ -258,6 +258,8 @@ model CajaOperacion {
   status      CajaOperationStatus @default(CARGADO)
   currency    Currency
   amount      Float
+  /// Commission / discount taken off a deposit; cash received = amount - commission.
+  commission  Float               @default(0)
   description String
   cedula      String?
   validado    Boolean             @default(false)

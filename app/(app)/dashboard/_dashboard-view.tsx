@@ -10,7 +10,7 @@ import { money, count } from "@/lib/format";
 import { BarChart3 } from "lucide-react";
 import { getDashboardData, getGlobalFilterOptions, getAllAvailableWeeks } from "@/lib/actions";
 import { getAvailableWeeks, type WeekRange } from "@/lib/week-utils";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, LabelList } from "recharts";
 
 const emptyFilters = { startDate: "", endDate: "", seller: "", zones: [] as string[], currency: "", installationType: "" };
 
@@ -149,11 +149,14 @@ export function DashboardView() {
             <Panel
               title="Ventas por vendedor"
               description={`${sellersByCount.length} vendedores`}
-              className="lg:col-span-2"
+              className="flex flex-col lg:col-span-2"
+              bodyClassName="relative min-h-[300px] flex-1 p-0"
             >
-              <ResponsiveContainer width="100%" height={Math.max(220, sellersByCount.length * 30 + 20)}>
-                <BarChart data={sellersByCount} layout="vertical" margin={{ left: 0, right: 16, top: 0, bottom: 0 }} barCategoryGap={6}>
-                  <XAxis type="number" {...axisProps} allowDecimals={false} />
+              {/* Fixed-height viewport: the row takes the height of the right column and the list scrolls inside. */}
+              <div className="absolute inset-0 overflow-y-auto overscroll-contain px-4 py-3">
+              <ResponsiveContainer width="100%" height={Math.max(200, sellersByCount.length * 28)}>
+                <BarChart data={sellersByCount} layout="vertical" margin={{ left: 0, right: 36, top: 0, bottom: 0 }} barCategoryGap={6}>
+                  <XAxis type="number" hide allowDecimals={false} />
                   <YAxis dataKey="name" type="category" {...axisProps} width={130} tick={{ ...axisProps.tick, fill: "var(--foreground)", fontSize: 12 }} />
                   <Tooltip cursor={cursorFill} content={<ChartTooltip />} />
                   <defs>
@@ -165,6 +168,7 @@ export function DashboardView() {
                     ))}
                   </defs>
                   <Bar dataKey="count" name="Ventas" radius={[0, 4, 4, 0]} maxBarSize={18}>
+                    <LabelList dataKey="count" position="right" className="tabular-nums" fill="var(--muted-foreground)" fontSize={11} />
                     {sellersByCount.map((s) => {
                       const n = strandFor(s.name, sellerUniverse);
                       return <Cell key={s.name} fill={isTracer(n) ? `url(#tracer-${n})` : strandVar(n)} />;
@@ -172,6 +176,7 @@ export function DashboardView() {
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
+              </div>
             </Panel>
 
             <div className="flex flex-col gap-4">

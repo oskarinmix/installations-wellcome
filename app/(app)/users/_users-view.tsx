@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-import { Copy, MailPlus, RotateCw, TriangleAlert, UserPlus, Users, Ban } from "lucide-react";
+import { Copy, MailPlus, RotateCw, TriangleAlert, UserPlus, Users, Ban, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader, Panel, EmptyState, Field, NativeSelect } from "@/components/app-ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -24,6 +24,7 @@ import {
   resendInvitation,
   revokeInvitation,
   setUserDisabled,
+  deleteUser,
   updateUserRole,
   type InvitationListItem,
   type InviteResult,
@@ -102,6 +103,7 @@ export function UsersView({
 
   // Confirm dialogs
   const [disableTarget, setDisableTarget] = useState<UserListItem | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<UserListItem | null>(null);
   const [revokeTarget, setRevokeTarget] = useState<InvitationListItem | null>(null);
 
   const refresh = () => startTransition(() => router.refresh());
@@ -201,6 +203,24 @@ export function UsersView({
     } finally {
       setBusyId(null);
       setDisableTarget(null);
+    }
+  }
+
+  async function confirmDelete() {
+    if (!deleteTarget) return;
+    const user = deleteTarget;
+    setBusyId(user.id);
+    try {
+      const res = await deleteUser(user.id);
+      if (res.ok) {
+        toast.success("Usuario eliminado");
+        refresh();
+      } else toast.error(res.error);
+    } catch {
+      toast.error("No se pudo eliminar el usuario");
+    } finally {
+      setBusyId(null);
+      setDeleteTarget(null);
     }
   }
 
@@ -351,15 +371,30 @@ export function UsersView({
                   </TableCell>
                   <TableCell className="text-muted-foreground">{fmtDate(u.createdAt)}</TableCell>
                   <TableCell className="text-right">
-                    {u.isSelf ? null : u.disabledAt ? (
-                      <Button size="sm" variant="outline" disabled={busyId === u.id} onClick={() => applyDisabled(u, false)}>
-                        Reactivar
-                      </Button>
-                    ) : (
-                      <Button size="sm" variant="destructive" disabled={busyId === u.id} onClick={() => setDisableTarget(u)}>
-                        <Ban />
-                        Desactivar
-                      </Button>
+                    {u.isSelf ? null : (
+                      <div className="flex items-center justify-end gap-1">
+                        {u.disabledAt ? (
+                          <Button size="sm" variant="outline" disabled={busyId === u.id} onClick={() => applyDisabled(u, false)}>
+                            Reactivar
+                          </Button>
+                        ) : (
+                          <Button size="sm" variant="outline" disabled={busyId === u.id} onClick={() => setDisableTarget(u)}>
+                            <Ban />
+                            Desactivar
+                          </Button>
+                        )}
+                        <Button
+                          size="icon-sm"
+                          variant="ghost"
+                          aria-label={`Eliminar a ${u.name}`}
+                          title="Eliminar usuario"
+                          className="hover:bg-destructive/12 hover:text-destructive-foreground"
+                          disabled={busyId === u.id}
+                          onClick={() => setDeleteTarget(u)}
+                        >
+                          <Trash2 />
+                        </Button>
+                      </div>
                     )}
                   </TableCell>
                 </TableRow>
@@ -456,6 +491,28 @@ export function UsersView({
             </Button>
             <Button variant="destructive" disabled={busyId === revokeTarget?.id} onClick={confirmRevoke}>
               Anular invitación
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete user confirm */}
+      <Dialog open={deleteTarget !== null} onOpenChange={(o) => !o && setDeleteTarget(null)}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Eliminar usuario</DialogTitle>
+            <DialogDescription>
+              Se eliminará la cuenta de {deleteTarget?.name} ({deleteTarget?.email}) con sus sesiones y las
+              invitaciones que haya enviado. No se puede deshacer. Si solo quieres quitarle el acceso, desactívalo.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteTarget(null)}>
+              Cancelar
+            </Button>
+            <Button variant="destructive" disabled={busyId === deleteTarget?.id} onClick={confirmDelete}>
+              <Trash2 />
+              Eliminar
             </Button>
           </DialogFooter>
         </DialogContent>

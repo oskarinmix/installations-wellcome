@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { ComisionField, parseComision } from "@/components/caja/comision-field";
 import { updateCajaOperacion } from "@/lib/actions/caja";
 import type { CajaOperacionRow } from "@/lib/actions/caja";
 
@@ -25,6 +26,7 @@ export function EditOperacionDialog({ row, onClose, onSuccess }: EditOperacionDi
   const [type, setType] = useState<"DEPOSITO" | "RETIRO">("DEPOSITO");
   const [currency, setCurrency] = useState<"USD" | "BCV">("USD");
   const [amount, setAmount] = useState("");
+  const [commission, setCommission] = useState("");
   const [description, setDescription] = useState("");
   const [cedula, setCedula] = useState("");
   const [syncedRow, setSyncedRow] = useState<CajaOperacionRow | null>(null);
@@ -35,6 +37,7 @@ export function EditOperacionDialog({ row, onClose, onSuccess }: EditOperacionDi
       setType(row.type);
       setCurrency(row.currency as "USD" | "BCV");
       setAmount(row.amount.toString());
+      setCommission(row.commission ? row.commission.toString() : "");
       setDescription(row.description);
       setCedula(row.cedula ?? "");
       setError(null);
@@ -50,11 +53,17 @@ export function EditOperacionDialog({ row, onClose, onSuccess }: EditOperacionDi
       setError("Monto inválido");
       return;
     }
+    const fee = type === "DEPOSITO" ? parseComision(commission, parsed) : ({ ok: true, value: 0 } as const);
+    if (!fee.ok) {
+      setError(fee.error);
+      return;
+    }
     setLoading(true);
     const result = await updateCajaOperacion(row.id, {
       type,
       currency,
       amount: parsed,
+      commission: fee.value,
       description,
       cedula: cedula || undefined,
     });
@@ -136,6 +145,10 @@ export function EditOperacionDialog({ row, onClose, onSuccess }: EditOperacionDi
               className="w-full h-8 rounded-md border border-input bg-card px-2.5 text-[13px] outline-none transition-[border-color,box-shadow] hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 dark:bg-white/[0.02]"
             />
           </div>
+
+          {type === "DEPOSITO" && (
+            <ComisionField id="edit-amount-commission" value={commission} onChange={setCommission} amount={amount} currency={currency} />
+          )}
 
           <div className="space-y-1.5">
             <Label htmlFor="edit-cedula">Cédula del cliente (opcional)</Label>

@@ -199,3 +199,36 @@ export async function setUserDisabled(userId: string, disabled: boolean): Promis
   }
   return { ok: true };
 }
+
+/**
+ * Permanently deletes a user, their sessions, linked accounts and the invitations they sent.
+ * Users who created caja operations can't be deleted (the records keep their author);
+ * deactivate them instead.
+ */
+export async function deleteUser(userId: string): Promise<ActionResult> {
+  const admin = await requireAdmin();
+  const parsedId = z.string().min(1).max(64).safeParse(userId);
+  if (!parsedId.success) return { ok: false, error: "Datos no válidos" };
+  if (parsedId.data === admin.id) return { ok: false, error: "No puedes eliminar tu propia cuenta" };
+
+  const user = await prisma.user.findUnique({
+    where: { id: parsedId.data },
+    select: { id: true, _count: { select: { cajaCreated: true } } },
+  });
+  if (!user) return { ok: false, error: "Usuario no encontrado" };
+  if (user._count.cajaCreated > 0) {
+    return {
+      ok: false,
+      error: `Tiene ${user._count.cajaCreated} operaciones de caja registradas. Desactívalo en lugar de eliminarlo.`,
+    };
+  }
+
+  try {
+    // Sessions and accounts cascade; caja updatedBy references are set to null.
+    await prisma.user.delete({ where: { id: user.id } });
+  } catch (e) {
+    console.error("deleteUser", e instanceof Error ? e.message : e);
+    return { ok: false, error: "No se pudo eliminar el usuario" };
+  }
+  return { ok: true };
+}

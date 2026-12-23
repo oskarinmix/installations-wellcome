@@ -232,7 +232,12 @@ export function OperacionesTable({
                   <td className="px-3 whitespace-nowrap font-mono text-xs text-muted-foreground">{row.cedula ?? "—"}</td>
                   <td className={cn("px-3 text-right font-medium whitespace-nowrap", row.type === "DEPOSITO" ? "text-success-foreground" : "text-destructive-foreground")}>
                     {row.type === "RETIRO" ? "−" : "+"}
-                    {row.currency === "USD" ? "$" : "Bs. "}{amount(row.amount)}
+                    {row.currency === "USD" ? "$" : "Bs. "}{amount(row.amount - (row.commission ?? 0))}
+                    {row.commission > 0 && (
+                      <span className="block text-2xs font-normal text-muted-foreground" title="Monto menos comisión / descuento">
+                        {amount(row.amount)} − {amount(row.commission)} com.
+                      </span>
+                    )}
                   </td>
                   <td className="px-3 text-muted-foreground">{row.currency}</td>
                   <td className="px-3 whitespace-nowrap">
