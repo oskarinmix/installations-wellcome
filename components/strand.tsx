@@ -21,7 +21,7 @@ export function StrandDot({
     <span
       aria-hidden
       className={cn(
-        "inline-block size-2.5 shrink-0 rounded-full ring-1 ring-[var(--strand-cladding)] ring-offset-1 ring-offset-transparent",
+        "inline-block size-2.5 shrink-0 rounded-full shadow-[inset_0_0_0_1px_var(--strand-cladding)]",
         className,
       )}
       style={{ background: strandPaint(n) }}

@@ -605,7 +605,7 @@ export default function InstallationsPage() {
                 <TableHead className="text-right">Com. instalador</TableHead>
                 <SortableHead label="Pago" sortKey="paymentMethod" currentKey={sortKey} dir={sortDir} onSort={handleSort} />
                 <TableHead>Referencia</TableHead>
-                {role === "admin" && <TableHead className="w-20 text-right"><span className="sr-only">Acciones</span></TableHead>}
+                {role === "admin" && <TableHead className="sticky right-0 w-20 bg-muted pr-3 text-right shadow-[-1px_0_0_var(--border)]"><span className="sr-only">Acciones</span></TableHead>}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -618,7 +618,7 @@ export default function InstallationsPage() {
                       year: "numeric",
                     })}
                   </TableCell>
-                  <TableCell className="max-w-[15rem] truncate font-medium" title={row.customerName}>{row.customerName}</TableCell>
+                  <TableCell className="max-w-[13rem] truncate font-medium" title={row.customerName}>{row.customerName}</TableCell>
                   <TableCell>
                     <Link href={`/sellers/${row.sellerId}`} className="inline-flex items-center gap-2 whitespace-nowrap hover:underline">
                       <StrandDot name={row.sellerName} universe={filterOptions.sellers} />
@@ -626,7 +626,7 @@ export default function InstallationsPage() {
                     </Link>
                   </TableCell>
                   <TableCell><StrandLabel name={row.zone} universe={filterOptions.zones} /></TableCell>
-                  <TableCell className="max-w-[13rem] truncate" title={row.plan}>{row.plan}</TableCell>
+                  <TableCell className="max-w-[11rem] truncate" title={row.plan}>{row.plan}</TableCell>
                   <TableCell>
                     <span className="inline-flex items-center gap-2 whitespace-nowrap">
                       <StrandDot strand={row.installationType === "FREE" ? 12 : 2} />
@@ -643,7 +643,7 @@ export default function InstallationsPage() {
                   <TableCell className="whitespace-nowrap text-muted-foreground">{row.paymentMethod || "—"}</TableCell>
                   <TableCell className="font-mono text-xs text-muted-foreground">{row.referenceCode || "—"}</TableCell>
                   {role === "admin" && (
-                    <TableCell className="text-right">
+                    <TableCell className="sticky right-0 bg-card pr-3 text-right shadow-[-1px_0_0_var(--border)] transition-colors group-hover:bg-accent">
                       <div className="flex items-center justify-end gap-0.5 opacity-60 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
                         <Button
                           variant="ghost"

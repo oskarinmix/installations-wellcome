@@ -205,7 +205,7 @@ export function OperacionesTable({
                 <th className="h-8 px-3 font-medium">Validado</th>
                 <th className="h-8 px-3 font-medium">Cargado por</th>
                 <th className="h-8 px-3 font-medium">Registrado por</th>
-                {showAcciones && <th className="h-8 px-3 text-right font-medium"><span className="sr-only">Acciones</span></th>}
+                {showAcciones && <th className="sticky right-0 h-8 bg-muted pr-3 pl-2 text-right font-medium shadow-[-1px_0_0_var(--border)]"><span className="sr-only">Acciones</span></th>}
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -253,7 +253,7 @@ export function OperacionesTable({
                   <td className="px-3 whitespace-nowrap text-muted-foreground">{row.createdByName}</td>
                   <td className="px-3 whitespace-nowrap text-muted-foreground">{row.updatedByName ?? "—"}</td>
                   {showAcciones && (
-                    <td className="px-2">
+                    <td className="sticky right-0 bg-card py-1 pr-3 pl-2 whitespace-nowrap shadow-[-1px_0_0_var(--border)] transition-colors duration-100 group-hover:bg-accent">
                       <div className="flex items-center justify-end gap-1">
                         {canValidarPago && !row.validado && row.cedula && (
                           <Button size="xs" variant="outline" onClick={() => handleValidarPago(row)} disabled={busy}>

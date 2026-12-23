@@ -43,7 +43,7 @@ export function ChartTooltip({
           <div key={i} className="flex items-center gap-2">
             <span
               aria-hidden
-              className="size-2 rounded-full ring-1 ring-[var(--strand-cladding)]"
+              className="size-2 rounded-full shadow-[inset_0_0_0_1px_var(--strand-cladding)]"
               style={{ background: p.payload?.fill ?? p.color }}
             />
             <span className="flex-1 text-muted-foreground">{p.name}</span>

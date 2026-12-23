@@ -151,7 +151,7 @@ export function SplitBar({
           <li key={i.name} className="flex items-center gap-2 text-[13px]">
             <span
               aria-hidden
-              className="size-2.5 shrink-0 rounded-full ring-1 ring-[var(--strand-cladding)]"
+              className="size-2.5 shrink-0 rounded-full shadow-[inset_0_0_0_1px_var(--strand-cladding)]"
               style={{ background: strandPaint(i.strand) }}
             />
             <span className="min-w-0 flex-1 truncate">{i.name}</span>
